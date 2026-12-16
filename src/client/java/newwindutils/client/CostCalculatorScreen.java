@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import java.util.*;
 
-public class CostCalculatorScreen extends Screen {
+public class CostCalculatorScreen extends MenuScreen {
     private final Screen parent;private final ItemCatalog.Entry entry;private final ItemCatalog.HeldState held;
     private UpgradeCosts.Operation operation;
     private boolean fromHeld,includeBase;
@@ -21,7 +21,7 @@ public class CostCalculatorScreen extends Screen {
         setStart();targetSharp=Math.max(currentSharp,30);targetUnbreaking=Math.max(currentUnbreaking,20);targetUpgrade=entry.upgrades().isEmpty()?-1:0;
     }
     private void setStart(){currentSharp=fromHeld?held.sharpness():entry.baseSharpness();currentUnbreaking=fromHeld?held.unbreaking():entry.baseUnbreaking();currentUpgrade=fromHeld?held.upgradeIndex():-1;}
-    private Button button(String text,int x,int y,int w,Runnable action){return addRenderableWidget(Button.builder(Component.literal(font.plainSubstrByWidth(text,w-10)),b->action.run()).bounds(x,y,w,20).build());}
+    private Button button(String text,int x,int y,int w,Runnable action){return addRenderableWidget(MenuTheme.builder(Component.literal(font.plainSubstrByWidth(text,w-10)),b->action.run()).bounds(x,y,w,20).build());}
     private void rebuild(){clearWidgets();init();}
     @Override protected void init(){
         int half=(width-28)/2;
@@ -36,7 +36,6 @@ public class CostCalculatorScreen extends Screen {
             addRenderableWidget(new NewwindUtilsConfigScreen.SettingSlider(this,16+half,72,half,new NewwindUtilsConfigScreen.NumericSetting("Target",()->operation==UpgradeCosts.Operation.SHARPEN?targetSharp:targetUnbreaking,v->{if(operation==UpgradeCosts.Operation.SHARPEN)targetSharp=(int)Math.round(v);else targetUnbreaking=(int)Math.round(v);resultPage=0;},0,Math.min(1000,max),1)));
         }
         button("Include base item: "+(includeBase?"ON":"OFF"),12,96,half,()->{includeBase=!includeBase;resultPage=0;rebuild();});
-        button("Price settings",16+half,96,half,()->openPrices(this));
         button("<",width/2-120,height-54,60,()->resultPage--);
         button(">",width/2+60,height-54,60,()->resultPage++);
         button("Back",width/2-100,height-28,200,this::onClose);
@@ -58,21 +57,10 @@ public class CostCalculatorScreen extends Screen {
         if(operation==UpgradeCosts.Operation.REINFORCE)text.add("Known rates: 0-10 = "+c.reinforceCoinsPerLevel+" coins/level; 10-20 = "+c.reinforceRemsPerLevel+" rems/level.");
         List<FormattedCharSequence> lines=new ArrayList<>();for(String value:text)lines.addAll(font.split(Component.literal(value),width-32));
         int count=Math.max(1,(height-182)/12),pages=Math.max(1,(lines.size()+count-1)/count);resultPage=Math.floorMod(resultPage,pages);
-        g.fill(12,120,width-12,height-62,0xC008111A);g.outline(12,120,width-24,height-182,0xFF4A637B);
+        g.fill(12,120,width-12,height-62,0xE0211E2C);g.outline(12,120,width-24,height-182,0xFF62516F);
         for(int i=resultPage*count;i<Math.min(lines.size(),(resultPage+1)*count);i++)g.text(font,lines.get(i),16,124+(i%count)*12,plan.complete()?0xFFE6F1FF:0xFFFFCD88,false);
         g.centeredText(font,font.plainSubstrByWidth(title.getString(),width-24),width/2,12,0xFFFFFFFF);
         g.centeredText(font,"Wiki recipes / player-supplied level prices",width/2,30,0xFFBBBBBB);
         g.centeredText(font,(resultPage+1)+" / "+pages,width/2,height-48,0xFFBBBBBB);
-    }
-    public static void openPrices(Screen parent){
-        var c=NewwindUtilsConfigManager.get();
-        Minecraft.getInstance().gui.setScreen(new SimpleSettingsScreen(parent,"Improvement price settings","Player-supplied rates. Not an auction-price calculator.",()->List.of(
-            SimpleSettingsScreen.number("Sharp 10-20: embers/level",()->c.sharpenEmbersPerLevel,v->c.sharpenEmbersPerLevel=(int)Math.round(v),0,1000000,1),
-            SimpleSettingsScreen.number("Sharp 20-30: degg/level",()->c.sharpenEggsPerLevel,v->c.sharpenEggsPerLevel=(int)Math.round(v),0,1000000,1),
-            SimpleSettingsScreen.number("Unbreaking 0-10: coins/level",()->c.reinforceCoinsPerLevel,v->c.reinforceCoinsPerLevel=(int)Math.round(v),0,1000000,1),
-            SimpleSettingsScreen.number("Unbreaking 10-20: rems/level",()->c.reinforceRemsPerLevel,v->c.reinforceRemsPerLevel=(int)Math.round(v),0,1000000,1),
-            SimpleSettingsScreen.number("Embers per dragon egg",()->c.embersPerEgg,v->c.embersPerEgg=(int)Math.round(v),1,1000000,1),
-            SimpleSettingsScreen.number("Dragon eggs per stack",()->c.eggsPerStack,v->c.eggsPerStack=(int)Math.round(v),1,1000000,1)
-        )));
     }
 }

@@ -45,7 +45,7 @@ public record TrackedWeapon(
     }
 
     public boolean isArmorSource() {
-        return sourceMode == SourceMode.CHEST_ARMOR || sourceMode == SourceMode.LEGS_ARMOR;
+        return sourceMode == SourceMode.CHEST_ARMOR || sourceMode == SourceMode.LEGS_ARMOR || sourceMode == SourceMode.FEET_ARMOR;
     }
 
     public int sourcePriority() {
@@ -60,7 +60,8 @@ public record TrackedWeapon(
 
     public boolean matchesArmorSlot(EquipmentSlot slot) {
         return (sourceMode == SourceMode.CHEST_ARMOR && slot == EquipmentSlot.CHEST)
-                || (sourceMode == SourceMode.LEGS_ARMOR && slot == EquipmentSlot.LEGS);
+                || (sourceMode == SourceMode.LEGS_ARMOR && slot == EquipmentSlot.LEGS)
+                || (sourceMode == SourceMode.FEET_ARMOR && slot == EquipmentSlot.FEET);
     }
 
     public enum TriggerType {
@@ -73,6 +74,7 @@ public record TrackedWeapon(
         HELD_OFF_HAND,
         HELD_EITHER,
         CHEST_ARMOR,
-        LEGS_ARMOR
+        LEGS_ARMOR,
+        FEET_ARMOR
     }
 }

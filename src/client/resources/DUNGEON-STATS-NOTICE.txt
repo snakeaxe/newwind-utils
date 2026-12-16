@@ -1,0 +1,6 @@
+Dungeon Stats integration
+Based on the user-supplied Dungeon Stats 1.0.26 sources and JAR.
+Original package: com.dungeonstats. Supplied metadata declares MIT; author field: You.
+Original work belongs to its respective authors. Integrated into Newwind Utils with
+package relocation, menu styling and original-message chat-filter integration.
+No separate dungeonstats mod entrypoint is included.

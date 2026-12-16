@@ -3,12 +3,14 @@
   "id": "newwindutils",
   "version": "${version}",
   "name": "NewwindUtils",
-  "description": "Client-side Newwind bind timers, customizable HUDs, a searchable item and upgrade guide, material cost calculators, and configurable effect radius guides.",
+  "description": "Client-side Newwind bind and status HUDs, custom reminders, wardrobe, item/key guides, upgrade calculators, dungeon statistics and daily rewards.",
   "authors": [
     "snakeaxe"
   ],
   "contact": {
-    "homepage": "https://github.com/snakeaxe"
+    "homepage": "https://github.com/snakeaxe/newwind-utils",
+    "sources": "https://github.com/snakeaxe/newwind-utils",
+    "issues": "https://github.com/snakeaxe/newwind-utils/issues"
   },
   "license": "CC0-1.0",
   "icon": "assets/newwindutils/icon.png",
@@ -22,7 +24,6 @@
     ]
   },
   "mixins": [
-    "newwindutils.mixins.json",
     {
       "config": "newwindutils.client.mixins.json",
       "environment": "client"

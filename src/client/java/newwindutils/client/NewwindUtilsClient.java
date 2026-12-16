@@ -42,11 +42,9 @@ public class NewwindUtilsClient implements ClientModInitializer {
     private static final KeyMapping.Category CATEGORY =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(MOD_ID, "general"));
 
-    private static KeyMapping inspectCmdKey;
     private static KeyMapping openConfigKey;
-    private static KeyMapping registerItemKey;
-    private static KeyMapping measureEffectKey;
     private static KeyMapping itemBrowserKey;
+    private static KeyMapping featureMenuKey;
 
     private final List<PendingHit> pendingHits = new ArrayList<>();
 
@@ -59,7 +57,15 @@ public class NewwindUtilsClient implements ClientModInitializer {
 
         registerKeybinds();
         registerHud();
-        RadiusOverlay.register();
+        new newwindutils.client.dungeons.DungeonStatsClient().onInitializeClient();
+        ChatMessageObservers.register();
+        ReadableJoins.register();
+        AutoWelcome.register();
+        Dailies.register();
+        AuctionReminders.register();
+        TurkeyAlerts.register();
+        OmigosTracker.register();
+        OpponentEffects.register();
         registerTickHandler();
         registerAttackHandler();
         registerUseEntityHandler();
@@ -108,6 +114,8 @@ public class NewwindUtilsClient implements ClientModInitializer {
             }
 
             for (TrackedWeapon weapon : WEAPON_REGISTRY.findHandSources(player, hand, TrackedWeapon.TriggerType.USE_ENTITY)) {
+                if(player.getCooldowns().isOnCooldown(player.getItemInHand(hand)))continue;
+                if(weapon.id().equals("acropsis") || weapon.id().equals("acropsis_upgraded"))TIMER_MANAGER.markHit(targetPlayer,world.getGameTime());
                 TIMER_MANAGER.startOrRefresh(targetPlayer, weapon, player.getUUID(), world.getGameTime());
             }
 
@@ -116,12 +124,6 @@ public class NewwindUtilsClient implements ClientModInitializer {
     }
 
     private void registerKeybinds() {
-        inspectCmdKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.newwindutils.inspect_custom_model_data",
-                
-                InputConstants.KEY_J,
-                CATEGORY
-        ));
 
         openConfigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.newwindutils.open_config",
@@ -129,15 +131,13 @@ public class NewwindUtilsClient implements ClientModInitializer {
                 InputConstants.KEY_U,
                 CATEGORY
         ));
-        registerItemKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.newwindutils.register_item", InputConstants.KEY_K, CATEGORY));
-        measureEffectKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.newwindutils.measure_effect", InputConstants.KEY_L, CATEGORY));
         itemBrowserKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.newwindutils.item_browser", InputConstants.KEY_B, CATEGORY));
+        featureMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.newwindutils.feature_menu", InputConstants.KEY_M, CATEGORY));
     }
 
     private void registerHud() {
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"bind_reminder"),BindReminders::render);
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "effect_timers"),
@@ -154,7 +154,8 @@ public class NewwindUtilsClient implements ClientModInitializer {
     private void registerTickHandler() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             CooldownObservations.tick(client);
-            RadiusOverlay.tick(client);
+            OmigosTracker.tick(client);
+            OpponentEffects.tick(client);
             NEARBY_INTERACTION_TRACKER.tick(
                     client,
                     WEAPON_REGISTRY,
@@ -188,18 +189,13 @@ public class NewwindUtilsClient implements ClientModInitializer {
                     NewwindUtilsConfigManager.get()
             );
 
-            while (inspectCmdKey.consumeClick()) {
-                dumpMainHandCustomModelData(client);
-            }
+            BindReminders.tick(client);
 
             while (openConfigKey.consumeClick()) {
                 client.gui.setScreen(new NewwindUtilsConfigScreen(client.gui.screen()));
             }
 
-            while (registerItemKey.consumeClick()) {
-                CustomItemsScreen.openHeld(client.gui.screen());
-            }
-            while (measureEffectKey.consumeClick()) CooldownObservations.measureKey(client);
+            while (featureMenuKey.consumeClick()) client.gui.setScreen(new FeatureMenuScreen(client.gui.screen()));
             while (itemBrowserKey.consumeClick()) client.gui.setScreen(new ItemBrowserScreen(client.gui.screen()));
 
             Iterator<PendingHit> iterator = pendingHits.iterator();
@@ -219,6 +215,7 @@ public class NewwindUtilsClient implements ClientModInitializer {
 
                 if (living.hurtTime > pending.startingHurtTime()) {
                     if (entity instanceof Player targetPlayer) {
+                        TIMER_MANAGER.markHit(targetPlayer,currentGameTime);
                         for (TrackedWeapon source : pending.sources()) {
                             LOGGER.info(
                                     "[NewWindUtils] Confirmed hit with '{}' on {}",
@@ -228,7 +225,7 @@ public class NewwindUtilsClient implements ClientModInitializer {
                             TIMER_MANAGER.startOrRefresh(targetPlayer, source, client.player.getUUID(), currentGameTime);
                         }
 
-                        showMessage(client, 
+                        if(!pending.sources().isEmpty()) showMessage(client,
                                 Component.literal("Started " + pending.sources().size() + " timer(s) -> " + targetPlayer.getName().getString()),
                                 true
                         );
@@ -262,10 +259,9 @@ public class NewwindUtilsClient implements ClientModInitializer {
                 return InteractionResult.PASS;
             }
 
+            OpponentEffects.attack(targetPlayer,player.getMainHandItem());
             List<TrackedWeapon> sources = WEAPON_REGISTRY.findMeleeHitSources(player);
-            if (sources.isEmpty()) {
-                return InteractionResult.PASS;
-            }
+
 
             pendingHits.removeIf(hit -> hit.targetEntityId() == targetPlayer.getId());
             pendingHits.add(new PendingHit(
@@ -283,54 +279,6 @@ public class NewwindUtilsClient implements ClientModInitializer {
 
             return InteractionResult.PASS;
         });
-    }
-
-    private static void dumpMainHandCustomModelData(Minecraft client) {
-        if (client.player == null) {
-            return;
-        }
-
-        ItemStack stack = client.player.getMainHandItem();
-        if (stack.isEmpty()) {
-            LOGGER.info("[NewWindUtils] Main hand is empty");
-            showMessage(client, Component.literal("Main hand is empty"), true);
-            return;
-        }
-
-        LOGGER.info("[NewWindUtils] Inspecting item: {}", stack.getHoverName().getString());
-        LOGGER.info("[NewWindUtils] ALL components: {}", stack.getComponents());
-        CustomModelData cmd = stack.get(DataComponents.CUSTOM_MODEL_DATA);
-        if (cmd == null) {
-            LOGGER.info("[NewWindUtils] No custom model data component found");
-            showMessage(client, Component.literal("No custom model data found"), true);
-            return;
-        }
-
-        LOGGER.info("[NewWindUtils] CMD floats={}", cmd.floats());
-        LOGGER.info("[NewWindUtils] CMD flags={}", cmd.flags());
-        LOGGER.info("[NewWindUtils] CMD strings={}", cmd.strings());
-        LOGGER.info("[NewWindUtils] CMD colors={}", cmd.colors());
-
-        Float firstFloat = cmd.getFloat(0);
-        if (firstFloat != null) {
-            showMessage(client, 
-                    Component.literal("CMD float[0] = " + firstFloat),
-                    true
-            );
-        } else {
-            showMessage(client, 
-                    Component.literal("CMD found; check console for full values"),
-                    true
-            );
-        }
-
-        TrackedWeapon matchedWeapon = WEAPON_REGISTRY.findByItem(stack);
-        if (matchedWeapon != null) {
-            showMessage(client, 
-                    Component.literal("Tracked source match: " + matchedWeapon.displayName()),
-                    false
-            );
-        }
     }
 
     private record PendingHit(

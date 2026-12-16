@@ -18,15 +18,15 @@ public final class UpgradeCosts {
         for(int level=from;level<target;level++){
             String item=null;long amount=0;
             if(operation==Operation.SHARPEN){
-                if(level>=10 && level<20){item="Ember";amount=c.sharpenEmbersPerLevel;}
-                else if(level>=20 && level<30){item="Dragon Egg";amount=c.sharpenEggsPerLevel;}
+                if(level>=10 && level<20){item="Ember";amount=90;}
+                else if(level>=20 && level<30){item="Dragon Egg";amount=90;}
             }else{
-                if(level>=0 && level<10){item="Gold Coin";amount=c.reinforceCoinsPerLevel;}
-                else if(level>=10 && level<20){item="Star Remnant";amount=c.reinforceRemsPerLevel;}
+                if(level>=0 && level<10){item="Gold Coin";amount=90;}
+                else if(level>=10 && level<20){item="Star Remnant";amount=90;}
             }
             if(item==null)missing++;else costs.merge(item,amount,Long::sum);
         }
-        String note=missing>0?"Unpriced levels: "+missing+". Displayed materials are a subtotal, not the total.":from==target?"Already at the selected level.":"Rates supplied by player; edit in Price settings.";
+        String note=missing>0?"Unpriced levels: "+missing+". Displayed materials are a subtotal, not the total.":from==target?"Already at the selected level.":"Fixed improvement rates.";
         return new Plan(costs,missing==0,missing,note);
     }
     public static Plan ability(ItemCatalog.Entry entry,int selected,int current){
@@ -45,9 +45,9 @@ public final class UpgradeCosts {
     public static String eggEquivalent(Map<String,Long> materials,NewwindUtilsConfig c){
         long embers=materials.getOrDefault("Ember",0L),eggs=materials.getOrDefault("Dragon Egg",0L);
         if(embers==0 && eggs==0)return "";
-        long units=embers+eggs*c.embersPerEgg,perStack=(long)c.embersPerEgg*c.eggsPerStack;
+        long units=embers+eggs*4,perStack=(long)4*64;
         long stacks=units/perStack,remainder=units%perStack;
-        String fraction=BigDecimal.valueOf(remainder).divide(BigDecimal.valueOf(c.embersPerEgg),4,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        String fraction=BigDecimal.valueOf(remainder).divide(BigDecimal.valueOf(4),4,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
         return "Currency equivalent: "+stacks+" stegg + "+fraction+" degg";
     }
 }

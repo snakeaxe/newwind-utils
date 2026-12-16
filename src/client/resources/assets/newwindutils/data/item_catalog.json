@@ -1,5 +1,5 @@
 {
-  "retrieved": "2026-10-29",
+  "retrieved": "2026-12-15",
   "source": "https://wiki.newwindserver.com/gods",
   "items": [
     {
@@ -406,7 +406,7 @@
       "category": "Anniversary",
       "type": "Seasonal Item",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "A helmet that lets you launch exploding fireworks.",
       "effects": [
         "Shoots Fireworks"
@@ -1943,7 +1943,7 @@
       "category": "Other",
       "type": "Misc",
       "material": "Eye of Ender",
-      "materialId": "minecraft:eye_of_ender",
+      "materialId": "minecraft:ender_eye",
       "summary": "A stone that shows a menu for commonly used commands.",
       "effects": [],
       "years": "",
@@ -1994,7 +1994,7 @@
       "category": "Legendary Components",
       "type": "Legendary Component",
       "material": "Nether Quartz",
-      "materialId": "minecraft:nether_quartz",
+      "materialId": "minecraft:quartz",
       "summary": "A component item, traded for other items.",
       "effects": [],
       "years": "",
@@ -2822,7 +2822,7 @@
       "category": "Easter",
       "type": "Seasonal Item",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "When worn, it summons a rabbit friend that heals and follows you.",
       "effects": [
         "Increases Health Pool by 50%",
@@ -3178,8 +3178,8 @@
       "category": "Easter",
       "type": "Seasonal Item",
       "material": "Turtle Shell",
-      "materialId": "minecraft:turtle_shell",
-      "summary": "No description yet:(.",
+      "materialId": "minecraft:turtle_helmet",
+      "summary": "",
       "effects": [
         "Increases Attack Speed by 20%",
         "Immunity to Blindness"
@@ -3608,7 +3608,7 @@
       "category": "Legendary Components",
       "type": "Legendary Component",
       "material": "Raw Cod",
-      "materialId": "minecraft:raw_cod",
+      "materialId": "minecraft:cod",
       "summary": "A component item, traded for other items.",
       "effects": [],
       "years": "",
@@ -4115,7 +4115,7 @@
       "category": "Unused / Legacy",
       "type": "Misc",
       "material": "Steak",
-      "materialId": "minecraft:steak",
+      "materialId": "minecraft:cooked_beef",
       "summary": "This item is discontinued, removed or otherwise unused.",
       "effects": [],
       "years": "",
@@ -4263,6 +4263,23 @@
       "detailsAvailable": true
     },
     {
+      "id": "halloween10",
+      "name": "Lich Horns Aura Cookie",
+      "category": "Aura Cookies",
+      "type": "Aura Cookie",
+      "material": "Cookie",
+      "materialId": "minecraft:cookie",
+      "summary": "A seasonal cookie that, when eaten, unlocks a custom aura effect.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/halloween10",
+      "detailsAvailable": true
+    },
+    {
       "id": "halloween2",
       "name": "Blood Crown Aura Cookie",
       "category": "Aura Cookies",
@@ -4311,6 +4328,23 @@
       "upgrades": [],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/halloween2025tp5",
+      "detailsAvailable": true
+    },
+    {
+      "id": "halloween2026tp6",
+      "name": "Coffin TP Aura Cookie",
+      "category": "TP Aura Cookies",
+      "type": "Aura Cookie",
+      "material": "Cookie",
+      "materialId": "minecraft:cookie",
+      "summary": "A seasonal cookie that, when eaten, unlocks a custom teleport effect.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/halloween2026tp6",
       "detailsAvailable": true
     },
     {
@@ -4399,6 +4433,40 @@
       "detailsAvailable": true
     },
     {
+      "id": "halloween8",
+      "name": "Will o' the Wisp Aura Cookie",
+      "category": "Aura Cookies",
+      "type": "Aura Cookie",
+      "material": "Cookie",
+      "materialId": "minecraft:cookie",
+      "summary": "A seasonal cookie that, when eaten, unlocks a custom aura effect.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/halloween8",
+      "detailsAvailable": true
+    },
+    {
+      "id": "halloween9",
+      "name": "Fallen Angel Aura Cookie",
+      "category": "Aura Cookies",
+      "type": "Aura Cookie",
+      "material": "Cookie",
+      "materialId": "minecraft:cookie",
+      "summary": "A seasonal cookie that, when eaten, unlocks a custom aura effect.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/halloween9",
+      "detailsAvailable": true
+    },
+    {
       "id": "halloween_2019",
       "name": "Legacy Halloween Aura Cookie",
       "category": "Aura Cookies",
@@ -4443,7 +4511,7 @@
       "effects": [
         "Increases Health Pool by 40%"
       ],
-      "years": "2024, 2025",
+      "years": "2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 4,
       "upgrades": [
@@ -4483,7 +4551,7 @@
       "materialId": "minecraft:book",
       "summary": "A spellbook that grants temporary strength in exchange for a percentage of your health.",
       "effects": [],
-      "years": "2022, 2023, 2024, 2025",
+      "years": "2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [
@@ -4526,7 +4594,7 @@
         "Increased Damage at Low HP",
         "Binds Golden Apples"
       ],
-      "years": "2023, 2024, 2025",
+      "years": "2023, 2024, 2025, 2026",
       "baseSharpness": 25,
       "baseUnbreaking": 4,
       "upgrades": [
@@ -4570,7 +4638,7 @@
         "Increases Health Pool by 20%",
         "Breaks Cobwebs"
       ],
-      "years": "2020, 2021, 2022, 2023, 2024, 2025",
+      "years": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -4613,7 +4681,7 @@
         "Increases Health Pool by 120%",
         "Slightly Increases Strength"
       ],
-      "years": "2020, 2021, 2022, 2023, 2024, 2025",
+      "years": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -4656,7 +4724,7 @@
         "Increases Health Pool by 20%",
         "Climb Walls"
       ],
-      "years": "2021, 2022, 2023, 2024, 2025",
+      "years": "2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -4685,6 +4753,48 @@
       ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/halloween_creepy_crawlies",
+      "detailsAvailable": true
+    },
+    {
+      "id": "halloween_devils_spine",
+      "name": "Devil's Spine",
+      "category": "Halloween",
+      "type": "Seasonal Item",
+      "material": "Fishing Rod",
+      "materialId": "minecraft:fishing_rod",
+      "summary": "A whip that deals increasing damage with consecutive hits.",
+      "effects": [
+        "Hit Streaks Increase Damage"
+      ],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [
+        {
+          "name": "Curses The Enemy",
+          "costText": "1 x Devil's Spine",
+          "ingredients": [
+            {
+              "amount": 1,
+              "item": "Devil's Spine"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Furrows Elytras",
+          "costText": "1 x Devil's Spine",
+          "ingredients": [
+            {
+              "amount": 1,
+              "item": "Devil's Spine"
+            }
+          ],
+          "details": ""
+        }
+      ],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/halloween_devils_spine",
       "detailsAvailable": true
     },
     {
@@ -4739,12 +4849,54 @@
       "materialId": "minecraft:enchanted_golden_apple",
       "summary": "Soulbound food from a seasonal event, will not drop when you die.",
       "effects": [],
-      "years": "2021, 2022, 2023, 2024, 2025",
+      "years": "2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/halloween_gapples",
+      "detailsAvailable": true
+    },
+    {
+      "id": "halloween_grappling_hook",
+      "name": "Shadow Grapple",
+      "category": "Halloween",
+      "type": "Seasonal Item",
+      "material": "Fishing Rod",
+      "materialId": "minecraft:fishing_rod",
+      "summary": "A grappling hook that launches the user forward.",
+      "effects": [
+        "Launches the User Forward"
+      ],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 5,
+      "upgrades": [
+        {
+          "name": "Stronger Pulling",
+          "costText": "1 x Shadow Grapple",
+          "ingredients": [
+            {
+              "amount": 1,
+              "item": "Shadow Grapple"
+            }
+          ],
+          "details": "Description: Increases pulling strength by 20%"
+        },
+        {
+          "name": "Directional Launch",
+          "costText": "1 x Shadow Grapple",
+          "ingredients": [
+            {
+              "amount": 1,
+              "item": "Shadow Grapple"
+            }
+          ],
+          "details": "Description: Launches you in the direction you are facing instead of towards the hook"
+        }
+      ],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/halloween_grappling_hook",
       "detailsAvailable": true
     },
     {
@@ -4756,7 +4908,7 @@
       "materialId": "minecraft:potion",
       "summary": "A god anvil potion that, when drank, unlocks a new weekly god repair; it can only be drank once.",
       "effects": [],
-      "years": "2020, 2021, 2022, 2023, 2024, 2025",
+      "years": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [],
@@ -4776,7 +4928,7 @@
         "Increases Health Pool by 50%",
         "Scares Mobs Away"
       ],
-      "years": "2020, 2021, 2022, 2023, 2024, 2025",
+      "years": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [
@@ -4819,7 +4971,7 @@
         "Increases Health Pool by 40%",
         "All Food Gives Absorption"
       ],
-      "years": "2020, 2021, 2022, 2023, 2024, 2025",
+      "years": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -4861,7 +5013,7 @@
       "effects": [
         "Binds Nearby Players"
       ],
-      "years": "2022, 2023, 2024, 2025",
+      "years": "2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [
@@ -4901,7 +5053,7 @@
       "materialId": "minecraft:tripwire_hook",
       "summary": "A key that gives a seasonal item, right-click a chest in the auction house to use.",
       "effects": [],
-      "years": "2020, 2021, 2022, 2023, 2024, 2025",
+      "years": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [],
@@ -4965,7 +5117,7 @@
         "Resistance to Slowness",
         "Immunity to Blindness"
       ],
-      "years": "2020, 2021, 2022, 2023, 2024, 2025",
+      "years": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -5009,7 +5161,7 @@
         "Hides Name in Kill Messages",
         "Slight Regeneration"
       ],
-      "years": "2022, 2023, 2024, 2025",
+      "years": "2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -5053,7 +5205,7 @@
         "Invisible While Sneaking",
         "Hides All Sounds"
       ],
-      "years": "2025",
+      "years": "2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -5095,7 +5247,7 @@
       "effects": [
         "Fires Sonic Booms"
       ],
-      "years": "2025",
+      "years": "2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [
@@ -5135,7 +5287,7 @@
       "materialId": "minecraft:bow",
       "summary": "Bow effect: allows for precise teleports.",
       "effects": [],
-      "years": "2025",
+      "years": "2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 2,
       "upgrades": [
@@ -5177,7 +5329,7 @@
       "effects": [
         "Captures Mobs"
       ],
-      "years": "2024, 2025",
+      "years": "2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [],
@@ -5196,7 +5348,7 @@
       "effects": [
         "Fires Webs"
       ],
-      "years": "2020, 2021, 2022, 2023, 2024, 2025",
+      "years": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [
@@ -5256,7 +5408,7 @@
         "Godlike Regeneration",
         "Radius of Decay"
       ],
-      "years": "2020, 2021, 2022, 2023, 2024",
+      "years": "2020, 2021, 2022, 2023, 2024, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -5298,7 +5450,7 @@
       "effects": [
         "Hooks Potions"
       ],
-      "years": "2021, 2022, 2023, 2024, 2025",
+      "years": "2021, 2022, 2023, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 2,
       "upgrades": [
@@ -5327,6 +5479,40 @@
       ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/halloween_witches_rod",
+      "detailsAvailable": true
+    },
+    {
+      "id": "halloweenjingle1",
+      "name": "Spooky Scary Skeletons TP Jingle",
+      "category": "TP Jingle Cookies",
+      "type": "Aura Cookie",
+      "material": "Cookie",
+      "materialId": "minecraft:cookie",
+      "summary": "A cookie that, when eaten, unlocks a custom teleport jingle.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/halloweenjingle1",
+      "detailsAvailable": true
+    },
+    {
+      "id": "halloweenjingle2",
+      "name": "Thriller TP Jingle",
+      "category": "TP Jingle Cookies",
+      "type": "Aura Cookie",
+      "material": "Cookie",
+      "materialId": "minecraft:cookie",
+      "summary": "A cookie that, when eaten, unlocks a custom teleport jingle.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/halloweenjingle2",
       "detailsAvailable": true
     },
     {
@@ -5470,7 +5656,7 @@
           "details": ""
         }
       ],
-      "areaEffect": true,
+      "areaEffect": false,
       "source": "https://wiki.newwindserver.com/heliast",
       "detailsAvailable": true
     },
@@ -6322,7 +6508,7 @@
         "Slight Regeneration",
         "Grows New Life"
       ],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -6366,7 +6552,7 @@
         "Increases Health Pool by 30%",
         "Increases Strength"
       ],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -6406,7 +6592,7 @@
       "materialId": "minecraft:bow",
       "summary": "Bow effect: feeds shot players and deals high knockback.",
       "effects": [],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 4,
       "upgrades": [
@@ -6443,13 +6629,13 @@
       "category": "Legacy Seasonals",
       "type": "Seasonal Item",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "Event armor: thanksgiving event.",
       "effects": [
         "Increases Health Pool by 20%",
-        "Immunity to Weapon Effects"
+        "Immunity to Melee Effects"
       ],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -6493,7 +6679,7 @@
         "Increases Health Pool by 20%",
         "Slight Regeneration"
       ],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -6640,7 +6826,7 @@
       "category": "Unused / Legacy",
       "type": "Misc",
       "material": "Redstone Dust",
-      "materialId": "minecraft:redstone_dust",
+      "materialId": "minecraft:redstone",
       "summary": "This item is discontinued, removed or otherwise unused.",
       "effects": [],
       "years": "",
@@ -6774,7 +6960,7 @@
       "category": "Demigods",
       "type": "Demi-god",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "A demi-god set found exclusively in the Nether wild, each piece granting full immunity to fire.",
       "effects": [
         "Increases Health Pool by 40%",
@@ -6977,12 +7163,34 @@
       "detailsAvailable": true
     },
     {
+      "id": "mysafir",
+      "name": "Mysafir",
+      "category": "Mythicals",
+      "type": "Mythical Item",
+      "material": "Iron Helmet",
+      "materialId": "minecraft:iron_helmet",
+      "summary": "A mythical armor piece that shifts between all four armor slots, given to PausedAndWaiting for creating seasonal upgrades.",
+      "effects": [
+        "Increases Health Pool by 50%",
+        "Immunity to Blindness",
+        "Immunity to Slowness",
+        "Changes Form"
+      ],
+      "years": "",
+      "baseSharpness": 0,
+      "baseUnbreaking": 9,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/mysafir",
+      "detailsAvailable": true
+    },
+    {
       "id": "mystic_cowl",
       "name": "Mystic Cowl",
       "category": "Gods",
       "type": "Regular God",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "A cap that gives a high rate of regeneration when worn.",
       "effects": [
         "Increases Health Pool by 10%",
@@ -7510,6 +7718,48 @@
       "detailsAvailable": true
     },
     {
+      "id": "pursuit",
+      "name": "Pursuit",
+      "category": "Legendaries",
+      "type": "Legendary God",
+      "material": "Bow",
+      "materialId": "minecraft:bow",
+      "summary": "Bow effect: prevents targets from eating golden apples.",
+      "effects": [
+        "Binds Golden Apples"
+      ],
+      "years": "",
+      "baseSharpness": 0,
+      "baseUnbreaking": 30,
+      "upgrades": [
+        {
+          "name": "Longer Bind Time",
+          "costText": "10 x Scorned Feather",
+          "ingredients": [
+            {
+              "amount": 10,
+              "item": "Scorned Feather"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Increased Power",
+          "costText": "10 x Scorned Feather",
+          "ingredients": [
+            {
+              "amount": 10,
+              "item": "Scorned Feather"
+            }
+          ],
+          "details": "Enchantment: Power XIII"
+        }
+      ],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/pursuit",
+      "detailsAvailable": true
+    },
+    {
       "id": "pyrosis",
       "name": "Pyrosis",
       "category": "Gods",
@@ -7669,6 +7919,48 @@
       "detailsAvailable": true
     },
     {
+      "id": "revelation",
+      "name": "Revelation",
+      "category": "Legendaries",
+      "type": "Legendary God",
+      "material": "Golden Helmet",
+      "materialId": "minecraft:golden_helmet",
+      "summary": "A helmet that highlights nearby mobs through walls.",
+      "effects": [
+        "Highlights Nearby Mobs"
+      ],
+      "years": "",
+      "baseSharpness": 0,
+      "baseUnbreaking": 30,
+      "upgrades": [
+        {
+          "name": "Invisible to All Mobs",
+          "costText": "10 x Scorned Feather",
+          "ingredients": [
+            {
+              "amount": 10,
+              "item": "Scorned Feather"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Night Vision",
+          "costText": "10 x Scorned Feather",
+          "ingredients": [
+            {
+              "amount": 10,
+              "item": "Scorned Feather"
+            }
+          ],
+          "details": ""
+        }
+      ],
+      "areaEffect": true,
+      "source": "https://wiki.newwindserver.com/revelation",
+      "detailsAvailable": true
+    },
+    {
       "id": "ripple",
       "name": "Ripple Aura Cookie",
       "category": "Aura Cookies",
@@ -7731,7 +8023,30 @@
       "years": "",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
-      "upgrades": [],
+      "upgrades": [
+        {
+          "name": "Tier 1",
+          "costText": "32 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 32,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 2",
+          "costText": "64 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 64,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        }
+      ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/rune_of_flak",
       "detailsAvailable": true
@@ -7748,7 +8063,107 @@
       "years": "",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
-      "upgrades": [],
+      "upgrades": [
+        {
+          "name": "Tier 1",
+          "costText": "64 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 64,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 2",
+          "costText": "128 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 128,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 3",
+          "costText": "320 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 320,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 4",
+          "costText": "384 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 384,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 5",
+          "costText": "512 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 512,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 6",
+          "costText": "644 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 644,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 7",
+          "costText": "720 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 720,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 8",
+          "costText": "812 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 812,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 9",
+          "costText": "1337 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 1337,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        }
+      ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/rune_of_fortune",
       "detailsAvailable": true
@@ -7765,7 +8180,96 @@
       "years": "",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
-      "upgrades": [],
+      "upgrades": [
+        {
+          "name": "Tier 1",
+          "costText": "32 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 32,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 2",
+          "costText": "64 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 64,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 3",
+          "costText": "128 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 128,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 4",
+          "costText": "256 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 256,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 5",
+          "costText": "512 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 512,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 6",
+          "costText": "644 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 644,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 7",
+          "costText": "720 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 720,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 8",
+          "costText": "812 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 812,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        }
+      ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/rune_of_hardening",
       "detailsAvailable": true
@@ -7782,7 +8286,52 @@
       "years": "",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
-      "upgrades": [],
+      "upgrades": [
+        {
+          "name": "Tier 1",
+          "costText": "32 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 32,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 2",
+          "costText": "64 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 64,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 3",
+          "costText": "96 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 96,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 4",
+          "costText": "128 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 128,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        }
+      ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/rune_of_healing",
       "detailsAvailable": true
@@ -7867,7 +8416,85 @@
       "years": "",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
-      "upgrades": [],
+      "upgrades": [
+        {
+          "name": "Tier 1",
+          "costText": "32 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 32,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 2",
+          "costText": "64 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 64,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 3",
+          "costText": "96 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 96,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 4",
+          "costText": "128 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 128,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 5",
+          "costText": "256 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 256,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 6",
+          "costText": "512 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 512,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 7",
+          "costText": "644 x Dragon Egg",
+          "ingredients": [
+            {
+              "amount": 644,
+              "item": "Dragon Egg"
+            }
+          ],
+          "details": ""
+        }
+      ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/rune_of_slashing",
       "detailsAvailable": true
@@ -7935,7 +8562,85 @@
       "years": "",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
-      "upgrades": [],
+      "upgrades": [
+        {
+          "name": "Tier 1",
+          "costText": "32 x Star Remnant",
+          "ingredients": [
+            {
+              "amount": 32,
+              "item": "Star Remnant"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 2",
+          "costText": "64 x Star Remnant",
+          "ingredients": [
+            {
+              "amount": 64,
+              "item": "Star Remnant"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 3",
+          "costText": "96 x Star Remnant",
+          "ingredients": [
+            {
+              "amount": 96,
+              "item": "Star Remnant"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 4",
+          "costText": "128 x Star Remnant",
+          "ingredients": [
+            {
+              "amount": 128,
+              "item": "Star Remnant"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 5",
+          "costText": "256 x Star Remnant",
+          "ingredients": [
+            {
+              "amount": 256,
+              "item": "Star Remnant"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 6",
+          "costText": "512 x Star Remnant",
+          "ingredients": [
+            {
+              "amount": 512,
+              "item": "Star Remnant"
+            }
+          ],
+          "details": ""
+        },
+        {
+          "name": "Tier 7",
+          "costText": "644 x Star Remnant",
+          "ingredients": [
+            {
+              "amount": 644,
+              "item": "Star Remnant"
+            }
+          ],
+          "details": ""
+        }
+      ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/rune_of_windpiercing",
       "detailsAvailable": true
@@ -8169,7 +8874,7 @@
       "category": "Other",
       "type": "Misc",
       "material": "Empty Map",
-      "materialId": "minecraft:empty_map",
+      "materialId": "minecraft:map",
       "summary": "A map which cannot be copied. It can be modified/renamed, but only by its signer.",
       "effects": [],
       "years": "",
@@ -8186,11 +8891,11 @@
       "category": "Legendaries",
       "type": "Legendary God",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "When worn, it grants immunity to most melee weapon effects.",
       "effects": [
         "Increases Health Pool by 10%",
-        "Immunity to Weapon Effects"
+        "Immunity to Melee Effects"
       ],
       "years": "",
       "baseSharpness": 0,
@@ -8471,7 +9176,7 @@
       "category": "Snowy",
       "type": "Seasonal Item",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "A cap that allows you to fire snowballs.",
       "effects": [
         "Increases Health Pool by 10%",
@@ -9198,7 +9903,7 @@
       "category": "Other",
       "type": "Misc",
       "material": "Monster Spawner",
-      "materialId": "minecraft:monster_spawner",
+      "materialId": "minecraft:spawner",
       "summary": "A dropped spawner, certain ranked users can mine spawners 50% of the time.",
       "effects": [],
       "years": "",
@@ -9249,7 +9954,7 @@
       "category": "Unused / Legacy",
       "type": "Misc",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "An old soulbound item that was given to new players long ago.",
       "effects": [],
       "years": "",
@@ -9317,7 +10022,7 @@
       "category": "Unused / Legacy",
       "type": "Misc",
       "material": "Steak",
-      "materialId": "minecraft:steak",
+      "materialId": "minecraft:cooked_beef",
       "summary": "An old soulbound item that was given to new players long ago.",
       "effects": [],
       "years": "",
@@ -10534,7 +11239,7 @@
       "category": "Summer",
       "type": "Seasonal Item",
       "material": "Turtle Shell",
-      "materialId": "minecraft:turtle_shell",
+      "materialId": "minecraft:turtle_helmet",
       "summary": "When worn, it gives regeneration whilst in water.",
       "effects": [
         "Reduces Incoming Damage by 20%",
@@ -10967,7 +11672,7 @@
       "category": "Other",
       "type": "Misc",
       "material": "Turtle Shell",
-      "materialId": "minecraft:turtle_shell",
+      "materialId": "minecraft:turtle_helmet",
       "summary": "A helmet awarded exclusively to people who help build for Newwind, grants invisibility while worn.",
       "effects": [
         "Permanent Invisibility"
@@ -11100,6 +11805,23 @@
       "detailsAvailable": true
     },
     {
+      "id": "thanksgiving3",
+      "name": "Gratitude Aura Cookie",
+      "category": "Aura Cookies",
+      "type": "Aura Cookie",
+      "material": "Cookie",
+      "materialId": "minecraft:cookie",
+      "summary": "A seasonal cookie that, when eaten, unlocks a custom aura effect.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/thanksgiving3",
+      "detailsAvailable": true
+    },
+    {
       "id": "thanksgiving_boots",
       "name": "Thanksgiving Boots",
       "category": "Thanksgiving",
@@ -11112,7 +11834,7 @@
         "Slight Regeneration",
         "Grows New Life"
       ],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -11156,7 +11878,7 @@
         "Increases Health Pool by 30%",
         "Increases Strength"
       ],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -11198,7 +11920,7 @@
       "effects": [
         "More Damage From Less Armor"
       ],
-      "years": "2025",
+      "years": "2025, 2026",
       "baseSharpness": 25,
       "baseUnbreaking": 8,
       "upgrades": [
@@ -11238,7 +11960,7 @@
       "materialId": "minecraft:bow",
       "summary": "Bow effect: feeds shot players and deals high knockback.",
       "effects": [],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 4,
       "upgrades": [
@@ -11270,18 +11992,35 @@
       "detailsAvailable": true
     },
     {
+      "id": "thanksgiving_grep",
+      "name": "Pumpkin Spice Latte",
+      "category": "Ganvil Potions",
+      "type": "God Repair Elixir",
+      "material": "Potion",
+      "materialId": "minecraft:potion",
+      "summary": "A god anvil potion that, when drank, unlocks a new weekly god repair; it can only be drank once.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/thanksgiving_grep",
+      "detailsAvailable": true
+    },
+    {
       "id": "thanksgiving_helmet",
       "name": "Thanksgiving Helmet",
       "category": "Thanksgiving",
       "type": "Seasonal Item",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "Event armor: thanksgiving event.",
       "effects": [
         "Increases Health Pool by 20%",
-        "Immunity to Weapon Effects"
+        "Immunity to Melee Effects"
       ],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -11321,7 +12060,7 @@
       "materialId": "minecraft:tripwire_hook",
       "summary": "A key that gives a seasonal item, right-click a chest in the auction house to use.",
       "effects": [],
-      "years": "2024, 2025",
+      "years": "2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 0,
       "upgrades": [],
@@ -11342,7 +12081,7 @@
         "Increases Health Pool by 20%",
         "Slight Regeneration"
       ],
-      "years": "2019, 2024, 2025",
+      "years": "2019, 2024, 2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 10,
       "upgrades": [
@@ -11374,6 +12113,68 @@
       "detailsAvailable": true
     },
     {
+      "id": "thanksgiving_ocharis",
+      "name": "Ocharis",
+      "category": "Thanksgiving",
+      "type": "Seasonal Item",
+      "material": "Bow",
+      "materialId": "minecraft:bow",
+      "summary": "Bow effect: interrupts the target's eating and pulls the user towards them.",
+      "effects": [
+        "Cancels Food Consumption",
+        "Pulls the User"
+      ],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [
+        {
+          "name": "Shortly Binds All Food",
+          "costText": "2 x Ocharis",
+          "ingredients": [
+            {
+              "amount": 2,
+              "item": "Ocharis"
+            }
+          ],
+          "details": "Description: Adds Binds All Food For 3 Seconds"
+        },
+        {
+          "name": "Stronger Pull",
+          "costText": "1 x Ocharis",
+          "ingredients": [
+            {
+              "amount": 1,
+              "item": "Ocharis"
+            }
+          ],
+          "details": ""
+        }
+      ],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/thanksgiving_ocharis",
+      "detailsAvailable": true
+    },
+    {
+      "id": "thanksgiving_particle_printer",
+      "name": "Gordon Minter's Particle Printer",
+      "category": "Thanksgiving",
+      "type": "Seasonal Item",
+      "material": "Book",
+      "materialId": "minecraft:book",
+      "summary": "A spellbook that allows you to create particle spawners. Use sneak + right-click to change particle type and settings.",
+      "effects": [
+        "Creates Particles"
+      ],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/thanksgiving_particle_printer",
+      "detailsAvailable": true
+    },
+    {
       "id": "thanksgiving_turkey_legs",
       "name": "Turkey Legs",
       "category": "Thanksgiving",
@@ -11385,7 +12186,7 @@
         "Increased Critical Hit Damage",
         "Increases Health Pool by 40%"
       ],
-      "years": "2025",
+      "years": "2025, 2026",
       "baseSharpness": 0,
       "baseUnbreaking": 12,
       "upgrades": [
@@ -11414,6 +12215,23 @@
       ],
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/thanksgiving_turkey_legs",
+      "detailsAvailable": true
+    },
+    {
+      "id": "thanksgivingtp",
+      "name": "Turkey TP Aura Cookie",
+      "category": "TP Aura Cookies",
+      "type": "Aura Cookie",
+      "material": "Cookie",
+      "materialId": "minecraft:cookie",
+      "summary": "A seasonal cookie that, when eaten, unlocks a custom teleport effect.",
+      "effects": [],
+      "years": "2026",
+      "baseSharpness": 0,
+      "baseUnbreaking": 0,
+      "upgrades": [],
+      "areaEffect": false,
+      "source": "https://wiki.newwindserver.com/thanksgivingtp",
       "detailsAvailable": true
     },
     {
@@ -12130,9 +12948,10 @@
       "type": "Seasonal Item",
       "material": "Copper Leggings",
       "materialId": "minecraft:copper_leggings",
-      "summary": "No description yet:(.",
+      "summary": "",
       "effects": [
         "Increases Health Pool by 40%",
+        "Immunity to Slow Falling",
         "Immunity to Levitation"
       ],
       "years": "2026",
@@ -12140,7 +12959,7 @@
       "baseUnbreaking": 5,
       "upgrades": [
         {
-          "name": "Increased Durability",
+          "name": "Increased Health Pool",
           "costText": "2 x Heartsorrow Greaves",
           "ingredients": [
             {
@@ -12148,7 +12967,7 @@
               "item": "Heartsorrow Greaves"
             }
           ],
-          "details": "Enchantment: Unbreaking X"
+          "details": "Description: +20 Health Pool"
         },
         {
           "name": "Increased Knockback Resistance",
@@ -12172,7 +12991,7 @@
       "category": "Valentines",
       "type": "Seasonal Item",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "Event armor: valentines event.",
       "effects": [
         "Increases Health Pool by 10%",
@@ -12433,7 +13252,7 @@
               "item": "Paragon"
             }
           ],
-          "details": "Description: Increases health while held"
+          "details": "Description: +1 heart while held (player confirmed)"
         }
       ],
       "areaEffect": false,
@@ -12619,7 +13438,7 @@
       "category": "Demigods",
       "type": "Demi-god",
       "material": "Leather Cap",
-      "materialId": "minecraft:leather_cap",
+      "materialId": "minecraft:leather_helmet",
       "summary": "A demi-god item given as part of the tutorial.",
       "effects": [
         "Increases Health Pool by 20%",
@@ -13399,40 +14218,6 @@
       "areaEffect": false,
       "source": "https://wiki.newwindserver.com/zevosia",
       "detailsAvailable": true
-    },
-    {
-      "id": "pursuit",
-      "name": "Pursuit",
-      "category": "Legendaries",
-      "type": "",
-      "material": "Unknown",
-      "materialId": "minecraft:book",
-      "summary": "Listed in the wiki index; its detailed page is currently unavailable.",
-      "effects": [],
-      "years": "",
-      "baseSharpness": 0,
-      "baseUnbreaking": 0,
-      "upgrades": [],
-      "areaEffect": false,
-      "source": "https://wiki.newwindserver.com/gods",
-      "detailsAvailable": false
-    },
-    {
-      "id": "revelation",
-      "name": "Revelation",
-      "category": "Legendaries",
-      "type": "",
-      "material": "Unknown",
-      "materialId": "minecraft:book",
-      "summary": "Listed in the wiki index; its detailed page is currently unavailable.",
-      "effects": [],
-      "years": "",
-      "baseSharpness": 0,
-      "baseUnbreaking": 0,
-      "upgrades": [],
-      "areaEffect": false,
-      "source": "https://wiki.newwindserver.com/gods",
-      "detailsAvailable": false
     }
   ],
   "pricingSource": "Player-supplied 2026-10-29; sharpening and reinforcing rates are not published on the inspected wiki pages.",

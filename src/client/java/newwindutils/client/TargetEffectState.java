@@ -55,6 +55,17 @@ public class TargetEffectState {
         activeTimers.values().removeIf(t->EffectKind.ofEffect(t.effectId())==kind && t.expiresAtGameTime()-t.durationTicks()<=cutoff);
     }
 
+    private final java.util.Map<String,Long> statusAuthority=new java.util.HashMap<>();
+    private record StatusSource(java.util.UUID player,long tick){}
+    private final java.util.Map<String,StatusSource> statusSources=new java.util.HashMap<>();
+    public void noteStatusSource(String id,java.util.UUID source,long now){statusSources.put(id,new StatusSource(source,now));}
+    public java.util.UUID recentStatusSource(String id,long now){var source=statusSources.get(id);return source!=null && now>=source.tick() && now-source.tick()<=8?source.player():null;}
+    public void noteStatusAuthority(String id,long now){statusAuthority.put(id,now);}
+    public boolean recentStatusAuthority(String id,long now){Long tick=statusAuthority.get(id);return tick!=null && now>=tick && now-tick<=8;}
+    public boolean hasRecentStatusAuthority(long now){return statusAuthority.values().stream().anyMatch(tick->now>=tick && now-tick<=8);}
+    public void putExact(ActiveEffectTimer timer){activeTimers.put(timer.effectId(),timer);}
+    public void removeEffect(String id){activeTimers.remove(id);}
+    public void clearUnobservedPermanentStatuses(){activeTimers.values().removeIf(timer->timer.effectId().startsWith("status:") && timer.durationTicks()==Integer.MAX_VALUE);}
     public void tick(long currentGameTime) {
         Iterator<ActiveEffectTimer> iterator = activeTimers.values().iterator();
         while (iterator.hasNext()) {

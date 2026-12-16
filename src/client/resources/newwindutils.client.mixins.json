@@ -3,10 +3,10 @@
   "package": "newwindutils.client.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "ExampleClientMixin",
     "PlayerNametagHudMixin",
     "NametagTimerStateMixin",
-    "ClientPacketObservationMixin"
+    "ClientPacketObservationMixin",
+    "AuctionSelectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

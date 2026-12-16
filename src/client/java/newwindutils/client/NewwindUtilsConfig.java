@@ -1,6 +1,23 @@
 package newwindutils.client;
 
 public class NewwindUtilsConfig {
+    public boolean readableObscuraJoins=true;
+    public boolean turkeyAlerts=true, turkeyWaypoint=true;
+    public boolean autoWelcomeEnabled=false;
+    public int welcomeJoinDelaySeconds=3,welcomeCooldownSeconds=5;
+    public boolean autoDaily=false;
+    public boolean giveDailyKudos=false;
+    public String dailiesServer="";
+    public java.util.Map<String,Long> dailyReadyAt=new java.util.HashMap<>();
+    public boolean welcomeWhitelistOnly=false;
+    public String welcomeWhitelist="",welcomeBlacklist="";
+    public String autoWelcomeMessage="WB {player}";
+
+    public boolean auctionRemindersEnabled=true,auctionShowTimers=true,auctionShowPopup=true;
+    public int auctionLeadSeconds=90;
+    public double auctionX=50,auctionY=0,auctionScale=1,auctionPopupX=50,auctionPopupY=25,auctionPopupScale=1.4;
+    public java.util.List<AuctionReminderLogic.Entry> auctionReminders=new java.util.ArrayList<>();
+
     private static final int DEFAULT_STASIS_DURATION_TICKS = 10 * 20;
     private static final int DEFAULT_STASIS_UPGRADED_DURATION_TICKS = 15 * 20;
     private static final int DEFAULT_INSIPID_DURATION_TICKS = 10 * 20;
@@ -36,12 +53,23 @@ public class NewwindUtilsConfig {
     public int reinforceRemsPerLevel=90;
     public int embersPerEgg=4;
     public int eggsPerStack=64;
-    public boolean showRadiusGuides=true;
-    public int radiusRed=255,radiusGreen=55,radiusBlue=55,radiusOpacity=210;
-    public float radiusLineWidth=2.0F;
-    public boolean showDragonBreathClouds=true;
+    public boolean showOpponentEffects=false,estimateOpponentEffects=true;
+    public double arrowStatusTimeMultiplier=1.0;
+    public int grimWitherTicks=120,exodianWitherTicks=120,peristalPoisonTicks=100,peristalUpgradedPoisonTicks=180;
+    public boolean bindRemindersEnabled=false;
+    public double bindReminderLeadSeconds=1.0,bindReminderPopupSeconds=0.9;
+    public int bindReminderYPercent=35;
+    public double bindReminderScale=1.2;
+    public int bindReminderColor=0xFFF1C9,bindReminderBackgroundOpacity=75;
+    public String bindReminderFont="minecraft:default";
+    public boolean bindReminderBold=false,bindReminderItalic=false,bindReminderShadow=true;
+    public java.util.Map<String,BindReminderRule> bindReminderRules=defaultReminderRules();
+    private static java.util.Map<String,BindReminderRule> defaultReminderRules(){
+        var rules=new java.util.LinkedHashMap<String,BindReminderRule>();rules.put("bind",new BindReminderRule(true,"Bind {player}"));rules.put("gapple_bind",new BindReminderRule(false,"Gapple bind {player}"));rules.put("elytra_bind",new BindReminderRule(false,"Elytra bind {player}"));rules.put("food_bind",new BindReminderRule(false,"Food bind {player}"));rules.put("status:minecraft:poison",new BindReminderRule(false,"Refresh {effect} on {player}"));rules.put("status:minecraft:wither",new BindReminderRule(false,"Refresh {effect} on {player}"));return rules;
+    }
+    public java.util.Map<String,WardrobeModel.Piece> wardrobe=new java.util.LinkedHashMap<>();
+    public boolean wardrobeUpgradeFlatHp=false;
     public java.util.List<CatalogIdentity> catalogIdentities=new java.util.ArrayList<>();
-    public java.util.List<RadiusRule> radiusRules=new java.util.ArrayList<>();
     public java.util.Set<String> hiddenSelfEffects = new java.util.HashSet<>(java.util.List.of("other"));
     public java.util.Set<String> hiddenTargetEffects = new java.util.HashSet<>();
     public java.util.List<CustomItemRule> customItems = new java.util.ArrayList<>();
@@ -63,6 +91,10 @@ public class NewwindUtilsConfig {
 
     public TimerDisplayMode timerDisplayMode = TimerDisplayMode.BAR_AND_SECONDS;
     public TargetHudMode targetHudMode = TargetHudMode.SCREEN;
+    public NametagContent nametagContent=NametagContent.TEXT;
+    public int nametagIconSize=16,nametagIconSpacing=4,nametagIconsPerRow=4;
+    public boolean nametagIconSeconds=true,nametagIconShrink=false;
+    public float nametagIconMinimum=0.4F;
     public int barWidth = 110;
     public int barHeight = 6;
 
@@ -97,17 +129,40 @@ public class NewwindUtilsConfig {
     public HudColorPreset colorPreset = HudColorPreset.OCEAN;
 
     public void clamp() {
+        welcomeJoinDelaySeconds=clampInt(welcomeJoinDelaySeconds,0,WelcomeQueue.MAX_JOIN_DELAY_SECONDS);
+        welcomeCooldownSeconds=clampInt(welcomeCooldownSeconds,1,WelcomeQueue.MAX_COOLDOWN_SECONDS);
+        if(autoWelcomeMessage!=null)autoWelcomeMessage=autoWelcomeMessage.replace(":random:","").trim();
+        if(dailyReadyAt==null)dailyReadyAt=new java.util.HashMap<>();dailyReadyAt.values().removeIf(java.util.Objects::isNull);if(dailiesServer==null)dailiesServer="";
+        sharpenEmbersPerLevel=90;sharpenEggsPerLevel=90;reinforceCoinsPerLevel=90;reinforceRemsPerLevel=90;embersPerEgg=4;eggsPerStack=64;
+
+        focusMaxDistance=64;focusMinDot=0.5;focusDistanceWeight=0.1;showOnlyLocalInflictedOnTargets=false;
+
+        auctionLeadSeconds=Math.max(60,Math.min(120,auctionLeadSeconds));
+        auctionX=AuctionReminderLogic.bounded(auctionX,0,100,50);auctionY=AuctionReminderLogic.bounded(auctionY,0,100,0);
+        auctionPopupX=AuctionReminderLogic.bounded(auctionPopupX,0,100,50);auctionPopupY=AuctionReminderLogic.bounded(auctionPopupY,0,100,25);
+        auctionScale=AuctionReminderLogic.bounded(auctionScale,0.5,3,1);auctionPopupScale=AuctionReminderLogic.bounded(auctionPopupScale,0.5,3,1.4);
+        if(auctionReminders==null)auctionReminders=new java.util.ArrayList<>();
+        auctionReminders.removeIf(e->e==null || e.id==null || e.server==null || e.name==null || e.end<=0);
+
+        if(!Double.isFinite(arrowStatusTimeMultiplier))arrowStatusTimeMultiplier=1;arrowStatusTimeMultiplier=Math.max(0.1,Math.min(8,arrowStatusTimeMultiplier));
+        grimWitherTicks=Math.max(0,Math.min(2400,grimWitherTicks));exodianWitherTicks=Math.max(0,Math.min(2400,exodianWitherTicks));peristalPoisonTicks=Math.max(0,Math.min(2400,peristalPoisonTicks));peristalUpgradedPoisonTicks=Math.max(0,Math.min(2400,peristalUpgradedPoisonTicks));
+        if(bindReminderRules==null)bindReminderRules=defaultReminderRules();
+        bindReminderRules.values().removeIf(java.util.Objects::isNull);
+        for(var reminder:bindReminderRules.values())reminder.clamp();
+        for(var e:defaultReminderRules().entrySet()){if(bindReminderRules.get(e.getKey())==null)bindReminderRules.put(e.getKey(),e.getValue());bindReminderRules.get(e.getKey()).clamp();}
+        if(!Double.isFinite(bindReminderLeadSeconds))bindReminderLeadSeconds=1;bindReminderLeadSeconds=Math.max(0,Math.min(5,bindReminderLeadSeconds));
+        if(!Double.isFinite(bindReminderPopupSeconds))bindReminderPopupSeconds=0.9;bindReminderPopupSeconds=Math.max(0.4,Math.min(2,bindReminderPopupSeconds));
+        bindReminderYPercent=Math.max(15,Math.min(75,bindReminderYPercent));
+        ReminderAppearance.clamp(this);
+        if(wardrobe==null)wardrobe=new java.util.LinkedHashMap<>();
+        wardrobe.entrySet().removeIf(e->e.getValue()==null || e.getValue().key()==null || !java.util.Set.of("HEAD","CHEST","LEGS","FEET","HAND","OFFHAND").contains(e.getKey()));
         sharpenEmbersPerLevel=clampInt(sharpenEmbersPerLevel,0,1000000);
         sharpenEggsPerLevel=clampInt(sharpenEggsPerLevel,0,1000000);
         reinforceCoinsPerLevel=clampInt(reinforceCoinsPerLevel,0,1000000);
         reinforceRemsPerLevel=clampInt(reinforceRemsPerLevel,0,1000000);
         embersPerEgg=clampInt(embersPerEgg,1,1000000);eggsPerStack=clampInt(eggsPerStack,1,1000000);
-        radiusRed=clampInt(radiusRed,0,255);radiusGreen=clampInt(radiusGreen,0,255);radiusBlue=clampInt(radiusBlue,0,255);radiusOpacity=clampInt(radiusOpacity,0,255);
-        if(!Float.isFinite(radiusLineWidth))radiusLineWidth=2;radiusLineWidth=clampFloat(radiusLineWidth,1,6);
         if(catalogIdentities==null)catalogIdentities=new java.util.ArrayList<>();
         catalogIdentities.removeIf(v->v==null || !v.valid());
-        if(radiusRules==null)radiusRules=new java.util.ArrayList<>();
-        radiusRules.removeIf(r->r==null || !r.valid());
         if(hiddenSelfEffects==null)hiddenSelfEffects=new java.util.HashSet<>(java.util.List.of("other"));
         if(hiddenTargetEffects==null)hiddenTargetEffects=new java.util.HashSet<>();
         if (!Float.isFinite(nametagScale)) nametagScale = 1.0F;
@@ -142,55 +197,21 @@ public class NewwindUtilsConfig {
         focusMinDot = clampDouble(focusMinDot, 0.15, 0.95);
         focusDistanceWeight = clampDouble(focusDistanceWeight, 0.0, 2.0);
 
-        if (stasisDurationTicks <= 0) {
-            stasisDurationTicks = DEFAULT_STASIS_DURATION_TICKS;
-        }
-        if (stasisUpgradedDurationTicks <= 0) {
-            stasisUpgradedDurationTicks = DEFAULT_STASIS_UPGRADED_DURATION_TICKS;
-        }
-        if (insipidDurationTicks <= 0) {
-            insipidDurationTicks = DEFAULT_INSIPID_DURATION_TICKS;
-        }
-        if (insipidUpgradedDurationTicks <= 0) {
-            insipidUpgradedDurationTicks = DEFAULT_INSIPID_UPGRADED_DURATION_TICKS;
-        }
-        if (insipidBriefFoodDurationTicks <= 0) {
-            insipidBriefFoodDurationTicks = DEFAULT_INSIPID_BRIEF_FOOD_DURATION_TICKS;
-        }
-        if (acropsisDurationTicks <= 0) {
-            acropsisDurationTicks = DEFAULT_ACROPSIS_DURATION_TICKS;
-        }
-        if (acropsisUpgradedDurationTicks <= 0) {
-            acropsisUpgradedDurationTicks = DEFAULT_ACROPSIS_UPGRADED_DURATION_TICKS;
-        }
-        if (voidLeggingsDurationTicks <= 0) {
-            voidLeggingsDurationTicks = DEFAULT_VOID_LEGGINGS_DURATION_TICKS;
-        }
-        if (voidLeggingsUpgradedDurationTicks <= 0) {
-            voidLeggingsUpgradedDurationTicks = DEFAULT_VOID_LEGGINGS_UPGRADED_DURATION_TICKS;
-        }
-        if (braxlionDurationTicks <= 0) {
-            braxlionDurationTicks = DEFAULT_BRAXLION_DURATION_TICKS;
-        }
-        if (easterLeggingsBindDurationTicks <= 0) {
-            easterLeggingsBindDurationTicks = DEFAULT_EASTER_LEGGINGS_BIND_DURATION_TICKS;
-        }
-        if (easterLeggingsClipDurationTicks <= 0) {
-            easterLeggingsClipDurationTicks = DEFAULT_EASTER_LEGGINGS_CLIP_DURATION_TICKS;
-        }
+        // Item effect lengths are built-in data, not user appearance settings.
+        stasisDurationTicks = DEFAULT_STASIS_DURATION_TICKS;
+        stasisUpgradedDurationTicks = DEFAULT_STASIS_UPGRADED_DURATION_TICKS;
+        insipidDurationTicks = DEFAULT_INSIPID_DURATION_TICKS;
+        insipidUpgradedDurationTicks = DEFAULT_INSIPID_UPGRADED_DURATION_TICKS;
+        insipidBriefFoodDurationTicks = DEFAULT_INSIPID_BRIEF_FOOD_DURATION_TICKS;
+        acropsisDurationTicks = DEFAULT_ACROPSIS_DURATION_TICKS;
+        acropsisUpgradedDurationTicks = DEFAULT_ACROPSIS_UPGRADED_DURATION_TICKS;
+        voidLeggingsDurationTicks = DEFAULT_VOID_LEGGINGS_DURATION_TICKS;
+        voidLeggingsUpgradedDurationTicks = DEFAULT_VOID_LEGGINGS_UPGRADED_DURATION_TICKS;
+        braxlionDurationTicks = DEFAULT_BRAXLION_DURATION_TICKS;
+        easterLeggingsBindDurationTicks = DEFAULT_EASTER_LEGGINGS_BIND_DURATION_TICKS;
+        easterLeggingsClipDurationTicks = DEFAULT_EASTER_LEGGINGS_CLIP_DURATION_TICKS;
+        grimWitherTicks=120;exodianWitherTicks=120;peristalPoisonTicks=100;peristalUpgradedPoisonTicks=180;arrowStatusTimeMultiplier=1;
 
-        stasisDurationTicks = clampInt(stasisDurationTicks, 1, 20 * 300);
-        stasisUpgradedDurationTicks = clampInt(stasisUpgradedDurationTicks, 1, 20 * 300);
-        insipidDurationTicks = clampInt(insipidDurationTicks, 1, 20 * 300);
-        insipidUpgradedDurationTicks = clampInt(insipidUpgradedDurationTicks, 1, 20 * 300);
-        insipidBriefFoodDurationTicks = clampInt(insipidBriefFoodDurationTicks, 1, 20 * 300);
-        acropsisDurationTicks = clampInt(acropsisDurationTicks, 1, 20 * 300);
-        acropsisUpgradedDurationTicks = clampInt(acropsisUpgradedDurationTicks, 1, 20 * 300);
-        voidLeggingsDurationTicks = clampInt(voidLeggingsDurationTicks, 1, 20 * 300);
-        voidLeggingsUpgradedDurationTicks = clampInt(voidLeggingsUpgradedDurationTicks, 1, 20 * 300);
-        braxlionDurationTicks = clampInt(braxlionDurationTicks, 1, 20 * 300);
-        easterLeggingsBindDurationTicks = clampInt(easterLeggingsBindDurationTicks, 1, 20 * 300);
-        easterLeggingsClipDurationTicks = clampInt(easterLeggingsClipDurationTicks, 1, 20 * 300);
         customColorR = clampInt(customColorR, 0, 255);
         customColorG = clampInt(customColorG, 0, 255);
         customColorB = clampInt(customColorB, 0, 255);
@@ -199,6 +220,10 @@ public class NewwindUtilsConfig {
             timerDisplayMode = TimerDisplayMode.BAR_AND_SECONDS;
         }
         if (targetHudMode == null) targetHudMode = TargetHudMode.SCREEN;
+        if(nametagContent==null)nametagContent=NametagContent.TEXT;
+        nametagIconSize=clampInt(nametagIconSize,8,40);nametagIconSpacing=clampInt(nametagIconSpacing,0,16);nametagIconsPerRow=clampInt(nametagIconsPerRow,1,8);
+        if(!Float.isFinite(nametagIconMinimum))nametagIconMinimum=0.4F;
+        nametagIconMinimum=Math.max(0.2F,Math.min(1,nametagIconMinimum));
 
         if (colorPreset == null) {
             colorPreset = HudColorPreset.OCEAN;
@@ -271,11 +296,19 @@ public class NewwindUtilsConfig {
         }
     }
 
+    public enum NametagContent {
+        TEXT("Text"),ICONS("Icons"),ICONS_LABELS("Icons + labels");
+        private final String label;NametagContent(String label){this.label=label;}
+        public String label(){return label;}
+        public NametagContent next(){return values()[(ordinal()+1)%values().length];}
+    }
     public enum TargetHudMode {
-        SCREEN("Screen HUD"), NAMETAG("Above nametag");
+        SCREEN("Screen HUD"), NAMETAG("Above nametag"), BOTH("Both HUDs");
         private final String label;
         TargetHudMode(String label) { this.label = label; }
         public String label() { return label; }
+        public boolean showsScreen() { return this != NAMETAG; }
+        public boolean showsNametag() { return this != SCREEN; }
         public TargetHudMode next() { return values()[(ordinal() + 1) % values().length]; }
         public TargetHudMode previous() { return values()[(ordinal() + values().length - 1) % values().length]; }
     }

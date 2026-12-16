@@ -79,3 +79,18 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
+sourceSets {
+    regression {
+        compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+        runtimeClasspath += sourceSets.client.output + sourceSets.client.runtimeClasspath
+    }
+}
+
+tasks.register('regressionChecks', JavaExec) {
+    dependsOn regressionClasses
+    classpath = sourceSets.regression.runtimeClasspath
+    mainClass = 'newwindutils.client.RegressionChecks'
+    enableAssertions = true
+}
+check.dependsOn regressionChecks

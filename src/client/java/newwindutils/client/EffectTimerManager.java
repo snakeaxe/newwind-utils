@@ -17,6 +17,14 @@ public class EffectTimerManager {
     private static final String INVISIBLE_NAME_MASK = "\u00A7k-------------\u00A7r";
 
     private final Map<UUID, TargetEffectState> targets = new LinkedHashMap<>();
+    private final Map<UUID,Long> combatHits=new LinkedHashMap<>();
+    private net.minecraft.client.multiplayer.ClientLevel combatWorld;
+    public static boolean combatVisible(long lastHit,long now,boolean active){return lastHit<=now && (now-lastHit<=600 || active);}
+    public void markHit(Player player,long now){
+        var level=Minecraft.getInstance().level;if(combatWorld!=level){clear();combatWorld=level;}
+        combatHits.put(player.getUUID(),now);targets.computeIfAbsent(player.getUUID(),id->new TargetEffectState(id,player.getName().getString()));
+    }
+
 
     public void startOrRefresh(Player target, TrackedWeapon weapon, UUID appliedByUuid, long currentGameTime) {
         TargetEffectState state = targets.computeIfAbsent(
@@ -25,7 +33,7 @@ public class EffectTimerManager {
         );
 
         state.setLastKnownName(target.getName().getString());
-        applySource(state, weapon, appliedByUuid, currentGameTime, NewwindUtilsConfigManager.get());
+        applySource(state, VigilEffects.scale(weapon,VigilEffects.wornBy(appliedByUuid)), appliedByUuid, currentGameTime, NewwindUtilsConfigManager.get());
     }
 
     static void applySource(TargetEffectState state, TrackedWeapon weapon, UUID appliedByUuid,
@@ -40,6 +48,12 @@ public class EffectTimerManager {
         } else {
             state.startOrRefresh(weapon, appliedByUuid, currentGameTime);
         }
+        // Acropsis use also applies the user-confirmed 10-second movement Bind.
+        // Keep the existing Elytra upgrade duration independent; upgraded movement Bind is unconfirmed.
+        if (weapon.id().equals("acropsis") || weapon.id().equals("acropsis_upgraded")) {
+            state.startOrRefresh(new TrackedWeapon("acropsis_bind",weapon.displayName(),"bind","Bind",
+                    null,null,200,true,weapon.triggerType(),weapon.sourceMode()),appliedByUuid,currentGameTime);
+        }
         // Easter leggings apply their personal bind and the elytra clip together.
         // Both have independent durations and therefore independent timer state.
         if ("easter_leggings_bind".equals(weapon.id())) {
@@ -49,17 +63,25 @@ public class EffectTimerManager {
         }
     }
 
+    public void updateStatus(Player target,String id,String label,int duration,UUID source,boolean exact,long now){
+        TargetEffectState state=targets.computeIfAbsent(target.getUUID(),uuid->new TargetEffectState(uuid,target.getName().getString()));
+        OpponentEffectPolicy.record(state,id,label,duration,source,exact,now);
+    }
+    public void removeStatus(Player target,String id){var state=targets.get(target.getUUID());var client=Minecraft.getInstance();if(state!=null)OpponentEffectPolicy.record(state,id,"",0,null,true,client.level==null?0:client.level.getGameTime());}
     public void tick(long currentGameTime) {
+        var level=Minecraft.getInstance().level;if(combatWorld!=level){clear();combatWorld=level;}
+
         Iterator<TargetEffectState> iterator = targets.values().iterator();
 
         while (iterator.hasNext()) {
             TargetEffectState state = iterator.next();
             state.tick(currentGameTime);
 
-            if (state.isEmpty()) {
+            if (state.isEmpty() && !state.hasRecentStatusAuthority(currentGameTime) && !combatVisible(combatHits.getOrDefault(state.getTargetUuid(),Long.MIN_VALUE/2),currentGameTime,false)) {
                 iterator.remove();
             }
         }
+        combatHits.keySet().retainAll(targets.keySet());
     }
 
     public void clearDeadPlayers(List<? extends Player> players) {
@@ -68,9 +90,10 @@ public class EffectTimerManager {
         while (iterator.hasNext()) {
             TargetEffectState state = iterator.next();
             Player matchedPlayer = findPlayer(players, state.getTargetUuid());
+            if (matchedPlayer == null) state.clearUnobservedPermanentStatuses();
 
             if (matchedPlayer != null && (matchedPlayer.isRemoved() || !matchedPlayer.isAlive())) {
-                iterator.remove();
+                iterator.remove();combatHits.remove(state.getTargetUuid());
             }
         }
     }
@@ -87,78 +110,22 @@ public class EffectTimerManager {
             return result;
         }
 
-        Vec3 viewerEye = client.player.getEyePosition(partialTick);
-        Vec3 viewerLook = client.player.getViewVector(partialTick).normalize();
-        UUID localPlayerUuid = client.player.getUUID();
-
-        List<ScoredTarget> scoredTargets = new ArrayList<>();
-
-        for (AbstractClientPlayer candidate : client.level.players()) {
-            if (candidate == client.player || candidate.isRemoved()) {
-                continue;
-            }
-
-            TargetEffectState state = targets.get(candidate.getUUID());
-            if (state == null || state.isEmpty()) {
-                continue;
-            }
-
-            List<ActiveEffectTimer> visibleTimers = filterTimersForMainHud(
-                    state.getActiveTimers(currentGameTime),
-                    config,
-                    localPlayerUuid
-            );
-            if (visibleTimers.isEmpty()) {
-                continue;
-            }
-
-            Vec3 toCandidate = candidate.getEyePosition(partialTick).subtract(viewerEye);
-            double distance = toCandidate.length();
-
-            if (distance < 0.001 || distance > config.focusMaxDistance) {
-                continue;
-            }
-
-            if (!client.player.hasLineOfSight(candidate)) {
-                continue;
-            }
-
-            double dot = viewerLook.dot(toCandidate.normalize());
-            if (dot < config.focusMinDot) {
-                continue;
-            }
-
-            boolean invisible = candidate.isInvisible();
-            if (!invisible) {
-                state.setLastKnownName(candidate.getName().getString());
-            }
-
-            double score = (dot * 100.0) - (distance * config.focusDistanceWeight);
-            scoredTargets.add(new ScoredTarget(candidate, state, visibleTimers, score));
+        for(AbstractClientPlayer candidate:client.level.players()){
+            if(candidate==client.player || candidate.isRemoved() || !candidate.isAlive())continue;
+            Long hit=combatHits.get(candidate.getUUID());if(hit==null)continue;
+            TargetEffectState state=targets.get(candidate.getUUID());if(state==null)continue;
+            var timers=filterTimersForMainHud(state.getActiveTimers(currentGameTime),config,client.player.getUUID());
+            if(!combatVisible(hit,currentGameTime,!timers.isEmpty()))continue;
+            result.add(new FocusedTarget(candidate,candidate.isInvisible()?INVISIBLE_NAME_MASK:candidate.getName().getString(),timers));
         }
-
-        scoredTargets.sort(Comparator.comparingDouble(ScoredTarget::score).reversed());
-
-        int limit = Math.max(1, config.maxTargetsShown);
-        for (int i = 0; i < scoredTargets.size() && i < limit; i++) {
-            ScoredTarget scored = scoredTargets.get(i);
-
-            String displayName = scored.player().isInvisible()
-                    ? INVISIBLE_NAME_MASK
-                    : scored.state().getLastKnownName();
-
-            result.add(new FocusedTarget(
-                    scored.player(),
-                    displayName,
-                    scored.timers()
-            ));
-        }
+        result.sort(Comparator.comparingLong((FocusedTarget t)->combatHits.get(t.player().getUUID())).reversed());
+        if(result.size()>Math.max(1,config.maxTargetsShown))return new ArrayList<>(result.subList(0,Math.max(1,config.maxTargetsShown)));
 
         return result;
     }
 
     public void clear() {
-        targets.clear();
+        targets.clear();combatHits.clear();
     }
 
     public List<ActiveEffectTimer> getTimersForPlayer(Player player, long currentGameTime) {
@@ -190,8 +157,8 @@ public class EffectTimerManager {
     ) {
         List<ActiveEffectTimer> filtered = new ArrayList<>();
         for (ActiveEffectTimer timer : timers) {
-            if (EffectKind.ofEffect(timer.effectId()).visible(config,false)
-                    && (!config.showOnlyLocalInflictedOnTargets || timer.wasAppliedBy(localPlayerUuid))) {
+            if ((timer.effectId().startsWith("status:")?config.showOpponentEffects && (config.estimateOpponentEffects || !timer.displayName().startsWith("~")):EffectKind.ofEffect(timer.effectId()).visible(config,false))
+                    ) {
                 filtered.add(timer);
             }
         }

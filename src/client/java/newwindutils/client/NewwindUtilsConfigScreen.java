@@ -17,17 +17,22 @@ import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
-public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editing {
+public class NewwindUtilsConfigScreen extends MenuScreen implements HudPreview.Editing {
     private static final int ROW_HEIGHT = 24;
     private static final int TOP = 46;
     private static final int BOTTOM_RESERVED = 62;
 
     private final Screen parent;
     private int page = 0;
+    enum Section { SIMPLE("Simple"), ADVANCED("Advanced"), BINDS("Show Binds");
+        final String label;Section(String label){this.label=label;}
+    }
+    private Section section=Section.SIMPLE;
     private final boolean selfPage;
     private final HudPreview.State preview = new HudPreview.State();
     private EditorLayout editorLayout;
 
+    public static void openSelf(Screen parent){net.minecraft.client.Minecraft.getInstance().gui.setScreen(new NewwindUtilsConfigScreen(parent,true));}
     public NewwindUtilsConfigScreen(Screen parent) { this(parent,false); }
     private NewwindUtilsConfigScreen(Screen parent,boolean selfPage) {
         super(Component.literal(selfPage?"NewwindUTILS - Self HUD":"NewwindUTILS"));
@@ -40,10 +45,10 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
         boolean side=width>=440 || height<220;
         int cw=side?Math.min(240,(width-36)/2):width-24;
         int px=side?12+cw+12:12;
-        int py=side?42:68;
+        int py=side?42:92;
         int pw=side?width-px-12:width-24;
-        int ph=side?Math.max(64,height-108):Math.max(64,Math.min(90,height/3));
-        int top=side?70:py+ph+8;
+        int ph=side?Math.max(64,height-108):Math.max(40,Math.min(90,height-186));
+        int top=side?94:py+ph+8;
         int rows=Math.max(1,(height-64-top)/24);
         return new EditorLayout(12,cw,top,rows,px,py,pw,ph);
     }
@@ -55,11 +60,15 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
         editorLayout=layoutFor(width,height);
         EditorLayout l=editorLayout;
         // The mode selector is always the first control, outside pagination.
-        if(selfPage) addPlainButton("< Target HUD settings",l.controlsX(),42,l.controlsWidth(),this::onClose);
+        if(selfPage) addPlainButton("< Back to menu",l.controlsX(),42,l.controlsWidth(),this::onClose);
         else addPlainButton("Target HUD: "+config.targetHudMode.label(),l.controlsX(),42,l.controlsWidth(),()->{
             config.targetHudMode=config.targetHudMode.next();page=0;persistAndRefresh();rebuild();
         });
-        List<Entry> entries=buildEntries(config);
+        int tabWidth=(l.controlsWidth()-8)/3;
+        for(Section value:Section.values()){
+            Button tab=addPlainButton(value.label,l.controlsX()+value.ordinal()*(tabWidth+4),66,tabWidth,()->{section=value;page=0;rebuild();});tab.active=section!=value;
+        }
+        List<Entry> entries=entriesFor(buildEntries(config),section);
         int pages=Math.max(1,(entries.size()+l.rows()-1)/l.rows());
         page=Math.max(0,Math.min(page,pages-1));
         for(int i=page*l.rows();i<Math.min(entries.size(),(page+1)*l.rows());i++) {
@@ -81,16 +90,15 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
                 ()->minecraft.gui.setScreen(new HudPreview.FullScreen(this,selfPage,preview)));
         addPlainButton("Animate: "+onOff(preview.animated),l.previewX()+12+pw,l.previewY()+l.previewHeight()-26,pw,
                 ()->{preview.toggle();rebuild();});
-        int bw=(width-32)/3;
-        addPlainButton("Durations",12,height-28,bw,()->minecraft.gui.setScreen(new DurationSettingsScreen(this)));
-        addPlainButton("Reset look",16+bw,height-28,bw,()->{resetAppearance(config,selfPage);persistAndRefresh();rebuild();});
-        addPlainButton("Done",20+2*bw,height-28,bw,this::onClose);
+        int bw=(width-28)/2;
+        addPlainButton("Reset look",12,height-28,bw,()->{resetAppearance(config,selfPage);persistAndRefresh();rebuild();});
+        addPlainButton("Done",16+bw,height-28,bw,this::onClose);
     }
 
     private List<Entry> buildEntries(NewwindUtilsConfig c) {
         return buildEntries(c,selfPage,
                 ()->minecraft.gui.setScreen(new NewwindUtilsConfigScreen(this,true)),
-                ()->minecraft.gui.setScreen(new CustomItemsScreen(this)));
+                ()->{});
     }
     static List<Entry> buildEntries(NewwindUtilsConfig c,boolean selfPage,Runnable openSelf,Runnable openItems) {
         List<Entry> list=new ArrayList<>();
@@ -101,85 +109,97 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
             list.add(number("HUD Scale",()->c.hudScale,v->c.hudScale=(float)v,0.5,3,0.05));
             addEffectToggles(list,c,true);
             addPanelColors(list,c);
-            list.add(toggle(()->"Raw cooldown details: "+onOff(c.showRawSelfCooldowns),()->c.showRawSelfCooldowns=!c.showRawSelfCooldowns));
-            list.add(toggle(()->"Server Cooldowns: "+onOff(c.showServerCooldowns),()->c.showServerCooldowns=!c.showServerCooldowns));
+            list.add(detail(toggle(()->"Raw cooldown details: "+onOff(c.showRawSelfCooldowns),()->c.showRawSelfCooldowns=!c.showRawSelfCooldowns)));
+            list.add(detail(toggle(()->"Server Cooldowns: "+onOff(c.showServerCooldowns),()->c.showServerCooldowns=!c.showServerCooldowns)));
             return list;
         }
-        if(c.targetHudMode==NewwindUtilsConfig.TargetHudMode.SCREEN) {
+        if(c.targetHudMode.showsScreen()) {
             list.add(number("HUD X",()->c.hudX,v->c.hudX=(int)Math.round(v),0,5000,1));
             list.add(number("HUD Y",()->c.hudY,v->c.hudY=(int)Math.round(v),0,5000,1));
             list.add(number("HUD Scale",()->c.hudScale,v->c.hudScale=(float)v,0.5,3,0.05));
-            list.add(number("Name Scale",()->c.nameScale,v->c.nameScale=(float)v,0.75,3,0.05));
+            list.add(detail(number("Name Scale",()->c.nameScale,v->c.nameScale=(float)v,0.75,3,0.05)));
             list.add(toggle(()->"Show Heads: "+onOff(c.showPlayerHeads),()->c.showPlayerHeads=!c.showPlayerHeads));
-            if(c.showPlayerHeads) list.add(number("Head Size",()->c.headSize,v->c.headSize=(int)Math.round(v),12,48,1));
-            list.add(number("Card Spacing",()->c.targetCardSpacing,v->c.targetCardSpacing=(int)Math.round(v),0,30,1));
+            if(c.showPlayerHeads) list.add(detail(number("Head Size",()->c.headSize,v->c.headSize=(int)Math.round(v),12,48,1)));
+            list.add(detail(number("Card Spacing",()->c.targetCardSpacing,v->c.targetCardSpacing=(int)Math.round(v),0,30,1)));
             list.add(toggle(()->"Display Mode: "+c.timerDisplayMode.label(),()->c.timerDisplayMode=c.timerDisplayMode.next()));
             if(c.timerDisplayMode.showsBar()) {
-                list.add(number("Bar Width",()->c.barWidth,v->c.barWidth=(int)Math.round(v),40,300,1));
-                list.add(number("Bar Height",()->c.barHeight,v->c.barHeight=(int)Math.round(v),2,20,1));
-                list.add(toggle(()->"Time-Based Bar Colors: "+onOff(c.colorBarsByRemainingTime),()->c.colorBarsByRemainingTime=!c.colorBarsByRemainingTime));
+                list.add(detail(number("Bar Width",()->c.barWidth,v->c.barWidth=(int)Math.round(v),40,300,1)));
+                list.add(detail(number("Bar Height",()->c.barHeight,v->c.barHeight=(int)Math.round(v),2,20,1)));
+                list.add(detail(toggle(()->"Time-Based Bar Colors: "+onOff(c.colorBarsByRemainingTime),()->c.colorBarsByRemainingTime=!c.colorBarsByRemainingTime)));
             }
             addPanelColors(list,c);
-        } else {
+        }
+        if(c.targetHudMode.showsNametag()) {
             list.add(number("Nametag Height",()->c.nametagHeight,v->c.nametagHeight=v,0.05,8,0.05));
             list.add(number("Nametag Size",()->c.nametagScale,v->c.nametagScale=(float)v,0.5,3,0.05));
+            list.add(toggle(()->"Above-head display: "+c.nametagContent.label(),()->c.nametagContent=c.nametagContent.next()));
+            if(c.nametagContent!=NewwindUtilsConfig.NametagContent.TEXT){
+                list.add(detail(number("Icon Size",()->c.nametagIconSize,v->c.nametagIconSize=(int)Math.round(v),8,40,1)));
+                list.add(detail(number("Icon Spacing",()->c.nametagIconSpacing,v->c.nametagIconSpacing=(int)Math.round(v),0,16,1)));
+                list.add(detail(number("Icons Per Row",()->c.nametagIconsPerRow,v->c.nametagIconsPerRow=(int)Math.round(v),1,8,1)));
+                list.add(detail(toggle(()->"Icon countdowns: "+onOff(c.nametagIconSeconds),()->c.nametagIconSeconds=!c.nametagIconSeconds)));
+                list.add(detail(toggle(()->"Shrink icons with timer: "+onOff(c.nametagIconShrink),()->c.nametagIconShrink=!c.nametagIconShrink)));
+                if(c.nametagIconShrink)list.add(detail(number("Minimum Icon Scale",()->c.nametagIconMinimum,v->c.nametagIconMinimum=(float)v,0.2,1,0.05)));
+            }
+            if(c.nametagContent==NewwindUtilsConfig.NametagContent.TEXT){
             list.add(toggle(()->"Layout: "+c.nametagLayout.label(),()->c.nametagLayout=c.nametagLayout.next()));
             if(c.nametagLayout==NewwindUtilsConfig.NametagLayout.STACKED)
-                list.add(number("Line Spacing",()->c.nametagLineSpacing,v->c.nametagLineSpacing=(int)Math.round(v),0,12,1));
-            list.add(number("Decimal Places",()->c.nametagDecimals,v->c.nametagDecimals=(int)Math.round(v),0,2,1));
-            list.add(toggle(()->"Time-Based Text Colors: "+onOff(c.nametagTimeColors),()->c.nametagTimeColors=!c.nametagTimeColors));
+                list.add(detail(number("Line Spacing",()->c.nametagLineSpacing,v->c.nametagLineSpacing=(int)Math.round(v),0,12,1)));
+            }
+            list.add(detail(number("Decimal Places",()->c.nametagDecimals,v->c.nametagDecimals=(int)Math.round(v),0,2,1)));
+            list.add(detail(toggle(()->"Time-Based Text Colors: "+onOff(c.nametagTimeColors),()->c.nametagTimeColors=!c.nametagTimeColors)));
             if(!c.nametagTimeColors) {
                 list.add(toggle(()->"Text Color: "+c.nametagColor.label(),()->c.nametagColor=c.nametagColor.next()));
                 if(c.nametagColor==NewwindUtilsConfig.NametagColor.CUSTOM) {
-                    list.add(number("Text Red",()->c.nametagColorR,v->c.nametagColorR=(int)Math.round(v),0,255,1));
-                    list.add(number("Text Green",()->c.nametagColorG,v->c.nametagColorG=(int)Math.round(v),0,255,1));
-                    list.add(number("Text Blue",()->c.nametagColorB,v->c.nametagColorB=(int)Math.round(v),0,255,1));
+                    list.add(detail(number("Text Red",()->c.nametagColorR,v->c.nametagColorR=(int)Math.round(v),0,255,1)));
+                    list.add(detail(number("Text Green",()->c.nametagColorG,v->c.nametagColorG=(int)Math.round(v),0,255,1)));
+                    list.add(detail(number("Text Blue",()->c.nametagColorB,v->c.nametagColorB=(int)Math.round(v),0,255,1)));
                 }
             }
-            list.add(toggle(()->"Bold Text: "+onOff(c.nametagBold),()->c.nametagBold=!c.nametagBold));
-            list.add(toggle(()->"Text Shadow: "+onOff(c.nametagShadow),()->c.nametagShadow=!c.nametagShadow));
+            list.add(detail(toggle(()->"Bold Text: "+onOff(c.nametagBold),()->c.nametagBold=!c.nametagBold)));
+            list.add(detail(toggle(()->"Text Shadow: "+onOff(c.nametagShadow),()->c.nametagShadow=!c.nametagShadow)));
             list.add(toggle(()->"Background: "+onOff(c.nametagBackground),()->c.nametagBackground=!c.nametagBackground));
-            if(c.nametagBackground) list.add(number("Background Opacity",()->c.nametagBackgroundOpacity,v->c.nametagBackgroundOpacity=(int)Math.round(v),0,255,1));
+            if(c.nametagBackground) list.add(detail(number("Background Opacity",()->c.nametagBackgroundOpacity,v->c.nametagBackgroundOpacity=(int)Math.round(v),0,255,1)));
         }
         addEffectToggles(list,c,false);
-        list.add(toggle(()->"Self HUD settings",openSelf));
-        list.add(toggle(()->"Custom Items / Measurements",openItems));
-        list.add(toggle(()->"God Item Browser / Costs (B)",()->net.minecraft.client.Minecraft.getInstance().gui.setScreen(new ItemBrowserScreen(net.minecraft.client.Minecraft.getInstance().gui.screen()))));
-        list.add(toggle(()->"Effect Radius Guides",()->RadiusSettings.openGeneral(net.minecraft.client.Minecraft.getInstance().gui.screen())));
+        list.add(toggle(()->"Opponent status effects: "+onOff(c.showOpponentEffects),()->c.showOpponentEffects=!c.showOpponentEffects));
+        list.add(detail(toggle(()->"Opponent effect settings",()->OpponentEffectSettings.open(net.minecraft.client.Minecraft.getInstance().gui.screen()))));
         list.add(number("Max Players Shown",()->c.maxTargetsShown,v->c.maxTargetsShown=(int)Math.round(v),1,8,1));
-        list.add(toggle(()->"Only Yours On Others: "+onOff(c.showOnlyLocalInflictedOnTargets),()->c.showOnlyLocalInflictedOnTargets=!c.showOnlyLocalInflictedOnTargets));
-        list.add(toggle(()->"Only Self Effects: "+onOff(c.showOnlySelfTimers),()->c.showOnlySelfTimers=!c.showOnlySelfTimers));
-        list.add(number("Focus Distance",()->c.focusMaxDistance,v->c.focusMaxDistance=v,8,128,1));
-        list.add(number("Focus Cone",()->c.focusMinDot,v->c.focusMinDot=v,0.15,0.95,0.01));
-        list.add(number("Distance Weight",()->c.focusDistanceWeight,v->c.focusDistanceWeight=v,0,2,0.01));
+        list.add(detail(toggle(()->"Only Self Effects: "+onOff(c.showOnlySelfTimers),()->c.showOnlySelfTimers=!c.showOnlySelfTimers)));
         return list;
     }
     private static void addEffectToggles(List<Entry> list,NewwindUtilsConfig c,boolean self){
-        for(EffectKind kind:EffectKind.values())list.add(toggle(()->"Show "+kind.label+": "+onOff(kind.visible(c,self)),()->{
+        for(EffectKind kind:EffectKind.values()){
+            Entry entry=toggle(()->"Show "+kind.label+": "+onOff(kind.visible(c,self)),()->{
             var hidden=self?c.hiddenSelfEffects:c.hiddenTargetEffects;
             if(!hidden.remove(kind.id))hidden.add(kind.id);
-        }));
+            });
+            list.add(new Entry(entry.label(),entry.forward(),null,false,kind!=EffectKind.OTHER));
+        }
     }
     private static Entry toggle(LabelSupplier label,Runnable action) { return new Entry(label,action,null); }
     private static void addPanelColors(List<Entry> list,NewwindUtilsConfig c) {
         list.add(toggle(()->"Color Preset: "+c.colorPreset.label(),()->c.colorPreset=c.colorPreset.next()));
         if(c.colorPreset==NewwindUtilsConfig.HudColorPreset.CUSTOM) {
-            list.add(number("Custom Red",()->c.customColorR,v->c.customColorR=(int)Math.round(v),0,255,1));
-            list.add(number("Custom Green",()->c.customColorG,v->c.customColorG=(int)Math.round(v),0,255,1));
-            list.add(number("Custom Blue",()->c.customColorB,v->c.customColorB=(int)Math.round(v),0,255,1));
+            list.add(detail(number("Custom Red",()->c.customColorR,v->c.customColorR=(int)Math.round(v),0,255,1)));
+            list.add(detail(number("Custom Green",()->c.customColorG,v->c.customColorG=(int)Math.round(v),0,255,1)));
+            list.add(detail(number("Custom Blue",()->c.customColorB,v->c.customColorB=(int)Math.round(v),0,255,1)));
         }
-        list.add(toggle(()->"Outline: "+onOff(c.showOutline),()->c.showOutline=!c.showOutline));
-        list.add(toggle(()->"Text Shadow: "+onOff(c.shadowText),()->c.shadowText=!c.shadowText));
+        list.add(detail(toggle(()->"Outline: "+onOff(c.showOutline),()->c.showOutline=!c.showOutline)));
+        list.add(detail(toggle(()->"Text Shadow: "+onOff(c.shadowText),()->c.shadowText=!c.shadowText)));
     }
     static void resetAppearance(NewwindUtilsConfig c,boolean selfPage) {
         NewwindUtilsConfig d=new NewwindUtilsConfig();
-        if(!selfPage && c.targetHudMode==NewwindUtilsConfig.TargetHudMode.NAMETAG) {
+        if(!selfPage && c.targetHudMode.showsNametag()) {
+            c.nametagContent=d.nametagContent;c.nametagIconSize=d.nametagIconSize;c.nametagIconSpacing=d.nametagIconSpacing;c.nametagIconsPerRow=d.nametagIconsPerRow;
+            c.nametagIconSeconds=d.nametagIconSeconds;c.nametagIconShrink=d.nametagIconShrink;c.nametagIconMinimum=d.nametagIconMinimum;
             c.nametagHeight=d.nametagHeight;c.nametagScale=d.nametagScale;c.nametagLineSpacing=d.nametagLineSpacing;
             c.nametagDecimals=d.nametagDecimals;c.nametagShadow=d.nametagShadow;c.nametagBold=d.nametagBold;
             c.nametagBackground=d.nametagBackground;c.nametagBackgroundOpacity=d.nametagBackgroundOpacity;
             c.nametagTimeColors=d.nametagTimeColors;c.nametagLayout=d.nametagLayout;c.nametagColor=d.nametagColor;
             c.nametagColorR=d.nametagColorR;c.nametagColorG=d.nametagColorG;c.nametagColorB=d.nametagColorB;
-        } else {
+        }
+        if(selfPage || c.targetHudMode.showsScreen()) {
             c.hudScale=d.hudScale;c.timerDisplayMode=d.timerDisplayMode;c.colorPreset=d.colorPreset;
             c.customColorR=d.customColorR;c.customColorG=d.customColorG;c.customColorB=d.customColorB;
             c.showOutline=d.showOutline;c.shadowText=d.shadowText;
@@ -191,7 +211,7 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
     }
 
     private Button addPlainButton(String text, int x, int y, int width, Runnable action) {
-        Button button = Button.builder(
+        Button button = MenuTheme.builder(
                 Component.literal(text),
                 b -> action.run()
         ).bounds(x, y, width, 20).build();
@@ -256,6 +276,13 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
     }
 
     static class SettingSlider extends AbstractSliderButton {
+        @Override public void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float tick){
+            MenuTheme.tile(g,getX(),getY(),getWidth(),getHeight(),isHoveredOrFocused());
+            int fill=(int)Math.round(Math.max(0,Math.min(1,value))*(getWidth()-4));
+            g.fill(getX()+2,getY()+getHeight()-4,getX()+2+fill,getY()+getHeight()-2,MenuTheme.ACCENT);
+            var font=net.minecraft.client.Minecraft.getInstance().font;
+            g.centeredText(font,font.plainSubstrByWidth(getMessage().getString(),getWidth()-10),getX()+getWidth()/2,getY()+6,MenuTheme.TEXT);
+        }
         private final Screen parent;
         private final NumericSetting setting;
         private double beforeClick;
@@ -293,7 +320,7 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
         }
     }
 
-    private static class NumberInputScreen extends Screen implements HudPreview.Editing {
+    private static class NumberInputScreen extends MenuScreen implements HudPreview.Editing {
         private final Screen parent;
         private final NumericSetting setting;
         private EditBox input;
@@ -309,7 +336,7 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
             input.setValue(Double.toString(setting.getter().getAsDouble()));
             addRenderableWidget(input);
             setInitialFocus(input);
-            addRenderableWidget(Button.builder(Component.literal("Save"), b -> {
+            addRenderableWidget(MenuTheme.builder(Component.literal("Save"), b -> {
                 try {
                     double number = Double.parseDouble(input.getValue().trim());
                     if (!Double.isFinite(number) || number < setting.min() || number > setting.max()) {
@@ -321,7 +348,7 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
                     onClose();
                 } catch (NumberFormatException e) { error = "Enter a valid number"; }
             }).bounds(width / 2 - 100, height / 2 + 5, 96, 20).build());
-            addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
+            addRenderableWidget(MenuTheme.builder(Component.literal("Cancel"), b -> onClose())
                     .bounds(width / 2 + 4, height / 2 + 5, 96, 20).build());
         }
         @Override public void onClose() { minecraft.gui.setScreen(parent); }
@@ -332,129 +359,12 @@ public class NewwindUtilsConfigScreen extends Screen implements HudPreview.Editi
         }
     }
 
-    record Entry(LabelSupplier label, Runnable forward, NumericSetting number) {
+    static List<Entry> entriesFor(List<Entry> entries,Section section){
+        return entries.stream().filter(e->section==Section.BINDS?e.bindControl():!e.bindControl()&&e.advanced()==(section==Section.ADVANCED)).toList();
+    }
+    private static Entry detail(Entry e){return new Entry(e.label(),e.forward(),e.number(),true,e.bindControl());}
+    record Entry(LabelSupplier label, Runnable forward, NumericSetting number, boolean advanced, boolean bindControl) {
+        Entry(LabelSupplier label,Runnable forward,NumericSetting number){this(label,forward,number,false,false);}
     }
 
-    private record DurationEntry(String name, IntSupplier getter, IntConsumer setter) {
-    }
-
-    private static class DurationSettingsScreen extends Screen {
-        private static final int ROW_HEIGHT = 24;
-        private static final int TOP = 46;
-        private static final int BOTTOM_RESERVED = 62;
-
-        private final Screen parent;
-        private int page = 0;
-
-        protected DurationSettingsScreen(Screen parent) {
-            super(Component.literal("Effect Durations"));
-            this.parent = parent;
-        }
-
-        @Override
-        protected void init() {
-            super.init();
-
-            NewwindUtilsConfig config = NewwindUtilsConfigManager.get();
-
-            List<DurationEntry> entries = new ArrayList<>();
-            entries.add(new DurationEntry("Stasis", () -> config.stasisDurationTicks, value -> config.stasisDurationTicks = value));
-            entries.add(new DurationEntry("Stasis+", () -> config.stasisUpgradedDurationTicks, value -> config.stasisUpgradedDurationTicks = value));
-            entries.add(new DurationEntry("Insipid", () -> config.insipidDurationTicks, value -> config.insipidDurationTicks = value));
-            entries.add(new DurationEntry("Insipid+", () -> config.insipidUpgradedDurationTicks, value -> config.insipidUpgradedDurationTicks = value));
-            entries.add(new DurationEntry("Insipid All Food", () -> config.insipidBriefFoodDurationTicks, value -> config.insipidBriefFoodDurationTicks = value));
-            entries.add(new DurationEntry("Braxlion", () -> config.braxlionDurationTicks, value -> config.braxlionDurationTicks = value));
-            entries.add(new DurationEntry("Void Leggings", () -> config.voidLeggingsDurationTicks, value -> config.voidLeggingsDurationTicks = value));
-            entries.add(new DurationEntry("Void Leggings+", () -> config.voidLeggingsUpgradedDurationTicks, value -> config.voidLeggingsUpgradedDurationTicks = value));
-            entries.add(new DurationEntry("Easter Leggings Bind", () -> config.easterLeggingsBindDurationTicks, value -> config.easterLeggingsBindDurationTicks = value));
-            entries.add(new DurationEntry("Easter Leggings Elytra", () -> config.easterLeggingsClipDurationTicks, value -> config.easterLeggingsClipDurationTicks = value));
-            entries.add(new DurationEntry("Acropsis", () -> config.acropsisDurationTicks, value -> config.acropsisDurationTicks = value));
-            entries.add(new DurationEntry("Acropsis+", () -> config.acropsisUpgradedDurationTicks, value -> config.acropsisUpgradedDurationTicks = value));
-
-            int rowsPerPage = Math.max(1, (this.height - TOP - BOTTOM_RESERVED) / ROW_HEIGHT);
-            int pageCount = Math.max(1, (entries.size() + rowsPerPage - 1) / rowsPerPage);
-            page = Math.max(0, Math.min(page, pageCount - 1));
-
-            int sliderWidth = Math.min(380, this.width - 20);
-            int x = (this.width - sliderWidth) / 2;
-            int start = page * rowsPerPage;
-            int end = Math.min(entries.size(), start + rowsPerPage);
-
-            for (int i = start; i < end; i++) {
-                DurationEntry entry = entries.get(i);
-                addDurationRow(x, TOP + (i - start) * ROW_HEIGHT, sliderWidth, entry.name(), entry.getter(), entry.setter());
-            }
-
-            if (pageCount > 1) {
-                int pagerY = this.height - 54;
-
-                addPlainButton("< Prev", this.width / 2 - 100, pagerY, 60, () -> {
-                    page = (page - 1 + pageCount) % pageCount;
-                    rebuild();
-                });
-
-                Button pageLabel = addPlainButton("Page " + (page + 1) + "/" + pageCount, this.width / 2 - 38, pagerY, 76, () -> {
-                });
-                pageLabel.active = false;
-
-                addPlainButton("Next >", this.width / 2 + 40, pagerY, 60, () -> {
-                    page = (page + 1) % pageCount;
-                    rebuild();
-                });
-            }
-
-            addPlainButton("Back", this.width / 2 - 100, this.height - 28, 200, this::onClose);
-        }
-
-        private Button addPlainButton(String text, int x, int y, int width, Runnable action) {
-            Button button = Button.builder(
-                    Component.literal(text),
-                    b -> action.run()
-            ).bounds(x, y, width, 20).build();
-            this.addRenderableWidget(button);
-            return button;
-        }
-
-        private void addDurationRow(int x, int y, int sliderWidth, String name, IntSupplier getter, IntConsumer setter) {
-            addRenderableWidget(new SettingSlider(this, x, y, sliderWidth,
-                    new NumericSetting(name + " (seconds)", () -> getter.getAsInt() / 20.0,
-                            value -> setter.accept((int) Math.round(value * 20)), 0.05, 300, 0.05)));
-        }
-
-        private static void persistAndRefresh() {
-            NewwindUtilsConfigManager.get().clamp();
-            NewwindUtilsConfigManager.save();
-            NewwindUtilsClient.refreshWeaponRegistry();
-        }
-
-        private void rebuild() {
-            clearWidgets();
-            init();
-        }
-
-        private static String durationLabel(String name, int ticks) {
-            return name + ": " + String.format("%.2fs (%dt)", ticks / 20.0F, ticks);
-        }
-
-        @Override
-        public void onClose() {
-            if (this.minecraft != null) {
-                this.minecraft.gui.setScreen(parent);
-            }
-        }
-
-        @Override
-        public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-
-            graphics.centeredText(this.font, this.title, this.width / 2, 14, 0xFFFFFFFF);
-            graphics.centeredText(
-                    this.font,
-                    "Drag sliders; double-click for exact seconds",
-                    this.width / 2,
-                    28,
-                    0xFFAAAAAA
-            );
-        }
-    }
 }

@@ -30,7 +30,7 @@ public class NewwindUtilsHud {
 
         if (HudPreview.isEditing(client.gui.screen())) return;
         NewwindUtilsConfig config = NewwindUtilsConfigManager.get();
-        if (config.targetHudMode == NewwindUtilsConfig.TargetHudMode.NAMETAG) return;
+        if (!config.targetHudMode.showsScreen()) return;
         long currentGameTime = client.level.getGameTime();
         float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
 
@@ -125,6 +125,7 @@ public class NewwindUtilsHud {
 
         int currentY = headerY + headerHeight + SECTION_GAP;
         int effectX = left + PADDING;
+        if(timers.isEmpty())graphics.text(client.font,"No active timers",effectX,currentY,preset.textColor(),config.shadowText);
 
         for (int i = 0; i < timers.size(); i++) {
             ActiveEffectTimer timer = timers.get(i);
@@ -160,7 +161,7 @@ public class NewwindUtilsHud {
         int headerWidth = headWidth + scaledNameWidth;
         int headerHeight = Math.max(config.showPlayerHeads ? config.headSize : 0, scaledNameHeight);
 
-        int effectsWidth = 0;
+        int effectsWidth = timers.isEmpty()?client.font.width("No active timers"):0;
         for (ActiveEffectTimer timer : timers) {
             String line = formatTimerLine(timer, currentGameTime, config);
             effectsWidth = Math.max(effectsWidth, client.font.width(line));
@@ -170,7 +171,7 @@ public class NewwindUtilsHud {
         }
 
         int contentWidth = Math.max(headerWidth, effectsWidth);
-        int effectsHeight = 0;
+        int effectsHeight = timers.isEmpty()?TEXT_LINE_HEIGHT:0;
 
         for (int i = 0; i < timers.size(); i++) {
             effectsHeight += getEffectBlockHeight(config);
@@ -246,7 +247,7 @@ public class NewwindUtilsHud {
             NewwindUtilsConfig config
     ) {
         if (config.timerDisplayMode.showsSeconds()) {
-            String secondsText = String.format(Locale.US, "%.1fs", timer.remainingSeconds(currentGameTime));
+            String secondsText = OpponentEffectPolicy.time(timer,currentGameTime,1);
             return timer.displayName() + ": " + secondsText;
         }
 

@@ -51,21 +51,27 @@ public final class HudPreview {
             pose.scale(scale,scale);
             NewwindUtilsSelfHud.drawPanel(g,client,timers,0,config,0,0);
             pose.popMatrix();
-        } else if(config.targetHudMode==NewwindUtilsConfig.TargetHudMode.SCREEN) {
-            var size=NewwindUtilsHud.measureCard(client,"ExamplePlayer",timers,0,config);
-            int count=Math.min(2,config.maxTargetsShown);
-            int totalHeight=size.height()*count+config.targetCardSpacing*(count-1);
-            float scale=fit(config.hudScale,size.width(),totalHeight,width-14,available-4);
-            var pose=g.pose();pose.pushMatrix();
-            pose.translate(x+(width-size.width()*scale)/2,top+(available-totalHeight*scale)/2);
-            pose.scale(scale,scale);
-            for(int i=0;i<count;i++) NewwindUtilsHud.renderSample(g,client,0,i*(size.height()+config.targetCardSpacing),0,config,timers);
-            pose.popMatrix();
+        } else if(config.targetHudMode==NewwindUtilsConfig.TargetHudMode.BOTH) {
+            int half=(width-20)/2;
+            drawScreenScene(g,client,x+5,top,half,available,config,timers);
+            drawNametagScene(g,client,x+half+10,top,half,available,config,timers);
+        } else if(config.targetHudMode.showsScreen()) {
+            drawScreenScene(g,client,x+7,top,width-14,available,config,timers);
         } else drawNametagScene(g,client,x+7,top,width-14,available,config,timers);
         g.disableScissor();
     }
+    private static void drawScreenScene(GuiGraphicsExtractor g,Minecraft client,int x,int y,int width,int height,NewwindUtilsConfig config,List<ActiveEffectTimer> timers){
+        var size=NewwindUtilsHud.measureCard(client,"ExamplePlayer",timers,0,config);
+        int count=Math.min(2,config.maxTargetsShown),totalHeight=size.height()*count+config.targetCardSpacing*(count-1);
+        float scale=fit(config.hudScale,size.width(),totalHeight,width,height);
+        var pose=g.pose();pose.pushMatrix();pose.translate(x+(width-size.width()*scale)/2,y+(height-totalHeight*scale)/2);pose.scale(scale,scale);
+        for(int i=0;i<count;i++)NewwindUtilsHud.renderSample(g,client,0,i*(size.height()+config.targetCardSpacing),0,config,timers);
+        pose.popMatrix();
+    }
     static List<ActiveEffectTimer> previewTimers(List<ActiveEffectTimer> timers,NewwindUtilsConfig config,boolean self){
-        return self?SelfEffectSummary.preview(timers,config):timers.stream().filter(t->EffectKind.ofEffect(t.effectId()).visible(config,false)).toList();
+        if(self)return SelfEffectSummary.preview(timers,config);
+        var result=new java.util.ArrayList<>(timers.stream().filter(t->EffectKind.ofEffect(t.effectId()).visible(config,false)).toList());
+        if(config.showOpponentEffects)result.add(new ActiveEffectTimer("status:minecraft:wither","Wither",200,140,null));return List.copyOf(result);
     }
     static float fit(float desired,float contentWidth,float contentHeight,float width,float height) {
         return Math.max(0.01F,Math.min(desired,Math.min(Math.max(1,width)/Math.max(1,contentWidth),
@@ -77,10 +83,12 @@ public final class HudPreview {
         var font=client.font;
         float textScale=frame.style().scale();
         int lineStep=font.lineHeight+frame.style().spacing();
-        float maxWidth=Math.max(font.width("ExamplePlayer"),font.width("Cosmetic Title"));
+        float maxWidth=font.width("ExamplePlayer");
         for(var line:frame.lines()) maxWidth=Math.max(maxWidth,font.width(line)*textScale);
+        NametagIcons.Layout iconLayout=NametagIcons.layout(frame.icons(),font::width);
+        maxWidth=Math.max(maxWidth,iconLayout.width());
         float sceneWidth=maxWidth+16;
-        float topDistance=(float)frame.height()*40+Math.max(0,frame.lines().size()-1)*lineStep*textScale;
+        float topDistance=(float)frame.height()*40+Math.max(Math.max(0,frame.lines().size()-1)*lineStep,iconLayout.height())*textScale;
         float nameY=topDistance+font.lineHeight*textScale+8;
         float sceneHeight=nameY+58;
         float zoom=fit(1.5F,sceneWidth,sceneHeight,width,height);
@@ -88,7 +96,6 @@ public final class HudPreview {
         pose.translate(x+(width-sceneWidth*zoom)/2,y+(height-sceneHeight*zoom)/2);
         pose.scale(zoom,zoom);
         int center=Math.round(sceneWidth/2);
-        g.centeredText(font,"Cosmetic Title",center,Math.round(nameY)-12,0xFFFFD447);
         g.centeredText(font,"ExamplePlayer",center,Math.round(nameY),0xFFFFFFFF);
         int headY=Math.round(nameY)+14;
         if(client.player!=null) NewwindUtilsHud.drawPlayerHead(g,client.player,center-9,headY,18);
@@ -99,6 +106,7 @@ public final class HudPreview {
         pose.pushMatrix();
         pose.translate(center,nameY-(float)frame.height()*40);
         pose.scale(textScale,textScale);
+        if(!frame.icons().icons().isEmpty())NametagIcons.preview(g,frame);
         for(int i=0;i<frame.lines().size();i++) {
             var line=frame.lines().get(i);
             int half=font.width(line)/2;
@@ -108,7 +116,7 @@ public final class HudPreview {
         }
         pose.popMatrix();pose.popMatrix();
     }
-    static final class FullScreen extends Screen implements Editing {
+    static final class FullScreen extends MenuScreen implements Editing {
         private final Screen parent;
         private final boolean self;
         private final State state;
@@ -116,9 +124,9 @@ public final class HudPreview {
             super(Component.literal("Sample HUD preview"));this.parent=parent;this.self=self;this.state=state;
         }
         @Override protected void init() {
-            addRenderableWidget(Button.builder(Component.literal("Back to editor"),b->onClose())
+            addRenderableWidget(MenuTheme.builder(Component.literal("Back to editor"),b->onClose())
                     .bounds(width/2-154,height-28,150,20).build());
-            addRenderableWidget(Button.builder(Component.literal("Animate: "+(state.animated?"ON":"OFF")),b->{
+            addRenderableWidget(MenuTheme.builder(Component.literal("Animate: "+(state.animated?"ON":"OFF")),b->{
                 state.toggle();clearWidgets();init();}).bounds(width/2+4,height-28,150,20).build());
         }
         @Override public void onClose(){minecraft.gui.setScreen(parent);}
@@ -126,7 +134,7 @@ public final class HudPreview {
             var config=NewwindUtilsConfigManager.get();
             var timers=previewTimers(state.timers(),config,self);
             if(self) NewwindUtilsSelfHud.renderSampleOnScreen(g,minecraft,timers,0,config);
-            else if(config.targetHudMode==NewwindUtilsConfig.TargetHudMode.SCREEN) {
+            else if(config.targetHudMode.showsScreen()) {
                 var pose=g.pose();pose.pushMatrix();pose.scale(config.hudScale,config.hudScale);
                 int cardY=Math.round(config.hudY/config.hudScale);
                 for(int i=0;i<Math.min(2,config.maxTargetsShown);i++) {
@@ -134,14 +142,17 @@ public final class HudPreview {
                     cardY+=NewwindUtilsHud.renderTargetCard(g,minecraft,target,Math.round(config.hudX/config.hudScale),cardY,0,config)+config.targetCardSpacing;
                 }
                 pose.popMatrix();
-            } else drawNametagScene(g,minecraft,12,42,width-24,height-80,config,timers);
+            }
+            if(!self && config.targetHudMode.showsNametag())drawNametagScene(g,minecraft,config.targetHudMode==NewwindUtilsConfig.TargetHudMode.BOTH?width/3:12,42,config.targetHudMode==NewwindUtilsConfig.TargetHudMode.BOTH?width*2/3-12:width-24,height-80,config,timers);
             g.fill(0,0,width,35,0xBD08111C);
             g.centeredText(font,"Sample timers only - tracking is unchanged",width/2,6,0xFFFFFFFF);
-            String caption=!self && config.targetHudMode==NewwindUtilsConfig.TargetHudMode.NAMETAG
+            String caption=!self && config.targetHudMode==NewwindUtilsConfig.TargetHudMode.BOTH
+                    ?"Screen panels + illustrative nametag timers."
+                    :!self && config.targetHudMode==NewwindUtilsConfig.TargetHudMode.NAMETAG
                     ?"Illustrative player; world size varies with distance."
                     :"Sample panels at your configured screen positions.";
             g.centeredText(font,caption,width/2,21,0xFFBBBBBB);
-            if(!self && config.targetHudMode==NewwindUtilsConfig.TargetHudMode.SCREEN
+            if(!self && config.targetHudMode.showsScreen()
                     && (config.hudX>=width || config.hudY>=height))
                 g.centeredText(font,"HUD X/Y is off screen. Lower it in the editor.",width/2,height/2,0xFFFF9999);
             super.extractRenderState(g,x,y,partialTick);

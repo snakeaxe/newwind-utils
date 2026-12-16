@@ -1,73 +1,81 @@
 # Newwind Utils
 
-Client-side Fabric utilities for Newwind: independent bind timers, customizable
-screen and above-nametag HUDs with live previews, custom item registration,
-server cooldown observations, an offline god-item browser, material cost
-calculators, and configurable ground radius guides.
+A client-side Fabric mod for Newwind. Track cooldowns, look up gear and upgrade
+costs, preview a loadout, and keep a record of dungeon runs.
 
-Minecraft 26.3 · Java 25 · Fabric Loader 0.20.1+ · Fabric API for 26.3.
+**Minecraft 26.3** | **Java 25** | **Fabric Loader 0.20.1 or newer** | **Fabric API for 26.3**
 
-## Controls
+## Install
 
-- U: HUD/configuration and preview
-- B: item browser, upgrade costs and per-item radius guides
-- K: register held item / custom tracking rules
-- L: arm/finish a manually confirmed timing measurement
-- J: inspect held custom model data
+1. Open [Releases](https://github.com/snakeaxe/newwind-utils/releases) and download
+   the mod JAR for your version. To build 1.7.5 from this branch, follow [Build](#build).
+2. Close Minecraft. Replace the old Newwind Utils JAR in your instance's
+   `mods` folder. Keep your `config` folder.
+3. Start Minecraft and press **M**. Use **B** for item search and **U** for HUD
+   settings. All three keys can be changed in Minecraft Controls.
 
-Keys can be changed in Minecraft Controls. Existing configuration is retained.
+If you already use standalone Dungeon Stats, remove its JAR to use the integrated
+version. The mod reads your existing `config/dungeonstats` saves.
 
-## Data and limitations
+## Features
 
-The item catalog is a 2026-10-29 snapshot of the [Newwind wiki](https://wiki.newwindserver.com/gods).
-Each entry retains its source URL. It contains functional summaries, enchantment
-levels and upgrade ingredient counts, not auction histories or item poems.
-Two missing detail pages are marked unavailable.
+- **Target and self HUDs** show separate Bind, Gapple, Food and Elytra timers.
+  Choose screen cards, nametags or both for targets. Preview the layout and
+  customize effect visibility and reminders.
+- **Item search** finds items by category or lore. Look up key drops, inspect
+  the held item, or calculate upgrade materials and sharpening costs.
+- **Wardrobe** previews equipment, health, defense and on-hit effects.
+- **Auction reminders** let you set an alert from an auction listing. A tilde
+  marks an approximate countdown.
+- **Dungeon Stats** tracks loot, chests, kills, teams, run times and personal
+  bests. Enable it under **M > Dungeon Stats** or `/dstats settings`. It starts
+  off and can be limited to dungeons. See the [integration notice](src/client/resources/DUNGEON-STATS-NOTICE.txt).
+- **Turkey-Chan** shows spawn alerts and waypoints from chat announcements.
 
-Sharpening/reinforcing prices were supplied by the player and are editable:
-Sharpness 10–20: 90 embers/level; 20–30: 90 dragon eggs/level.
-Unbreaking 0–10: 90 gold coins/level; 10–20: 90 star remnants/level.
-Four embers equal one dragon egg; 64 eggs equal one stack.
-Unspecified price ranges are labeled incomplete. Recipe quotes do not subtract
-removal refunds or estimate market prices.
+### Optional chat and commands
 
-Effect radii are unknown by default. Enter tested values in each item's Radius
-screen. Outlines are horizontal guides and do not confirm an ability's server
-activation or full area of effect. Movement-item cooldowns are grouped as binds
-by user request, including ordinary cooldowns on those items.
+Under **M > Dailies**, **Auto /daily** and **Give daily kudos** are independent
+and off by default. The small kudos button beside Auto /daily sends
+`/like SnakeAxe` when eligible on Newwind. Hover over the button for the
+command and cooldown. If the server gives no readable cooldown, the mod pauses
+that command until you choose **Retry paused cooldowns**.
+
+**Auto Welcome Back** sends a customizable public greeting. Set the delay,
+cooldown and player lists in the menu. The blacklist takes priority. Optional
+readable Obscura joins show a Tab match only when a single recent addition
+matches the join.
+
+## Wardrobe and catalog in 1.7.5
+
+Click a slot to choose gear. Right-click to cycle upgrades. Hover to read the
+selected upgrade or use the arrow below the hands to open the equipment list.
+All four armor slots are on the left. Both hands are on the right, with shields
+first in the offhand picker. Health wraps every ten hearts.
+
+The [wiki snapshot](https://wiki.newwindserver.com/gods) from December 15, 2026
+includes 504 items, 439 upgrade recipes including rune tiers, and 424 key drops.
+Twenty item IDs were corrected, including Lichus, Anniversary Helmet and
+Crystalline Shards. Paragon's health upgrade uses the player-confirmed one
+heart while held. Mysafir's alternate forms use iron gear for preview unless
+a matching stack is available.
+
+Catalog entries link to their sources. Item previews and estimated effects can
+differ from server behavior. See the [quick start](QUICK-START.txt) for a sample loadout.
+
+## Updating from earlier versions
+
+The 1.7.5 project includes integrated Dungeon Stats, a redesigned wardrobe and
+the refreshed item catalog. Radius guides, cloud outlines, day/night countdown,
+chat filters and editable prices have been removed. Resetting settings keeps
+custom items, auction reminders and daily cooldowns. If the mod cannot read
+a settings or stats file, check its directory for a recovery copy ending in `.bak`.
 
 ## Build
 
-Use Java 25, then run `./gradlew build` (Windows: `.\gradlew.bat build`).
-The output JAR is in `build/libs/`.
-See QUICK-START.txt for installation and testing instructions.
+With JDK 25 selected, run `.\gradlew.bat build` on Windows or `./gradlew build`
+on macOS and Linux. Use `build/libs/newwindutils-1.7.5.jar` in Minecraft.
+The separate `-sources.jar` is for developers.
 
-## Version 1.1.1
-
-The browser opens to categories in a compact centered panel. Renamed items are
-recognized through original names, stable server metadata, or unique mechanic
-lore. An item page can explicitly associate a held item with its catalog entry.
-Saved identities do not depend on player renames or enchantment levels.
-
-Radius rules support HELD, WORN, INVENTORY and ALWAYS feet guides. Heliast
-uses landed-pool outlines instead of a feet guide: newly fired projectiles are
-associated with newly spawned area-cloud entities, whose actual position and
-radius are drawn independently of particle visibility. This needs verification
-with Newwind; particle-only pools cannot be detected this way.
-
-Browser icons use matching real inventory items where available, preserving
-armor trims and custom models. Wiki trim definitions were not available.
-
-## Version 1.1.2
-
-Key detail pages have a View drops button. Drop entries open item details;
-Back restores the drop list, and Back to key restores the key page. The offline
-snapshot contains 410 explicit Obtaining links for 20 keys. Two keys without
-published matching sources have an empty list marked unavailable. Drop odds
-and undocumented loot are not invented.
-
-Heliast outlines only pools associated with your released shot, after impact.
-It accepts normal lingering-potion area clouds, follows their actual position
-and radius, and clears the outline when the cloud disappears. Holding the bow
-alone draws nothing. Ownership is used where available, otherwise launch and
-impact proximity are used; simultaneous nearby shots can be ambiguous.
+The build runs regression checks for daily commands, auction timers, file
+backups and dungeon data. Check the menus and server-specific behavior in
+Minecraft before relying on the displayed values.

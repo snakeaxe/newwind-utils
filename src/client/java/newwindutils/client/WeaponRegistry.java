@@ -35,7 +35,6 @@ public class WeaponRegistry {
     private static final String EASTER_LEGGINGS_CMD = "nw:easter2020legs";
 
     private final Map<String, TrackedWeapon> weaponsById = new LinkedHashMap<>();
-    private final Map<String, CustomItemRule> customRules = new LinkedHashMap<>();
 
     public static WeaponRegistry createDefault(NewwindUtilsConfig config) {
         WeaponRegistry registry = new WeaponRegistry();
@@ -196,12 +195,15 @@ public class WeaponRegistry {
                 TrackedWeapon.SourceMode.CHEST_ARMOR
         ));
 
-        for (CustomItemRule rule : config.customItems) {
-            if (rule.valid()) {
-                registry.register(rule.weapon());
-                registry.customRules.put(rule.id, rule);
-            }
-        }
+        registry.register(new TrackedWeapon("stylite","Stylite","bind","Bind",null,null,200,true,TrackedWeapon.TriggerType.MELEE_HIT,TrackedWeapon.SourceMode.HELD_MAIN_HAND));
+        registry.register(new TrackedWeapon("stylite_upgraded","Stylite+","bind","Bind",null,null,300,true,TrackedWeapon.TriggerType.MELEE_HIT,TrackedWeapon.SourceMode.HELD_MAIN_HAND));
+        registry.register(new TrackedWeapon("bloody_mary","Bloody Mary","gapple_bind","Gapple",
+                null,null,200,true,TrackedWeapon.TriggerType.MELEE_HIT,TrackedWeapon.SourceMode.HELD_MAIN_HAND));
+
+        registry.register(new TrackedWeapon("summer_boots_gapple","Summer's Boots+","gapple_bind","Gapple",
+                null,"- Binds Golden Apples",100,true,TrackedWeapon.TriggerType.MELEE_HIT,TrackedWeapon.SourceMode.FEET_ARMOR));
+
+        // Legacy custom rules remain saved, but Item Tracking is retired.
         return registry;
     }
 
@@ -219,8 +221,7 @@ public class WeaponRegistry {
         boolean foundBuiltin = false;
         for (TrackedWeapon weapon : findMatchesByItem(player.getItemInHand(hand))) {
             if (weapon.triggerType()!=trigger || !weapon.isHeldSource() || !weapon.matchesHand(hand)) continue;
-            if (customRules.containsKey(weapon.id())) result.add(weapon);
-            else if (!foundBuiltin) { result.add(0,weapon); foundBuiltin=true; }
+            if (!foundBuiltin) { result.add(0,weapon); foundBuiltin=true; }
         }
         return result;
     }
@@ -233,8 +234,7 @@ public class WeaponRegistry {
         boolean foundBuiltin = false;
         for (TrackedWeapon weapon : findMatchesByItem(player.getItemBySlot(slot))) {
             if (weapon.triggerType()!=trigger || !weapon.isArmorSource() || !weapon.matchesArmorSlot(slot)) continue;
-            if (customRules.containsKey(weapon.id())) result.add(weapon);
-            else if (!foundBuiltin) {
+            if (!foundBuiltin) {
                 result.add(0,weapon); foundBuiltin=true;
                 // The same Easter hit applies both effects, even when another rule also matches Bind.
                 if (weapon.id().equals("easter_leggings_bind")) result.add(weaponsById.get("easter_leggings_clip"));
@@ -263,6 +263,7 @@ public class WeaponRegistry {
         for (TrackedWeapon w : findHandSources(player, InteractionHand.OFF_HAND, TrackedWeapon.TriggerType.MELEE_HIT)) considerMeleeSource(chosenByEffect,w);
         for (TrackedWeapon w : findArmorSources(player, EquipmentSlot.CHEST, TrackedWeapon.TriggerType.MELEE_HIT)) considerMeleeSource(chosenByEffect,w);
         for (TrackedWeapon w : findArmorSources(player, EquipmentSlot.LEGS, TrackedWeapon.TriggerType.MELEE_HIT)) considerMeleeSource(chosenByEffect,w);
+        for (TrackedWeapon w : findArmorSources(player, EquipmentSlot.FEET, TrackedWeapon.TriggerType.MELEE_HIT)) considerMeleeSource(chosenByEffect,w);
 
         return new ArrayList<>(chosenByEffect.values());
     }
@@ -283,9 +284,31 @@ public class WeaponRegistry {
                 continue;
             }
 
-            CustomItemRule custom=customRules.get(weapon.id());
-            if (custom!=null) {
-                if (custom.matches(stack)) matches.add(weapon);
+            if(weapon.id().equals("acropsis") || weapon.id().equals("acropsis_upgraded")){
+                var entry=ItemCatalog.find(stack);
+                if(entry!=null && entry.id().equals("acropsis")){
+                    int index=ItemCatalog.heldState(stack,entry).upgradeIndex();
+                    boolean upgraded=index>=0 && ItemCatalog.normalize(entry.upgrades().get(index).name()).contains("bindtime");
+                    if(upgraded==weapon.id().equals("acropsis_upgraded"))matches.add(weapon);
+                }
+                continue;
+            }
+            if(weapon.id().equals("stylite") || weapon.id().equals("stylite_upgraded")){
+                var entry=ItemCatalog.find(stack);
+                if(entry!=null && entry.id().equals("anniversary_stylite")){
+                    int index=ItemCatalog.heldState(stack,entry).upgradeIndex();
+                    String up=index<0?"":ItemCatalog.normalize(entry.upgrades().get(index).name());
+                    if(up.contains("longerbind")==weapon.id().equals("stylite_upgraded"))matches.add(weapon);
+                }
+                continue;
+            }
+            if(weapon.id().equals("bloody_mary")){
+                var entry=ItemCatalog.find(stack);
+                if(entry!=null && entry.id().equals("halloween_bloody_mary"))matches.add(weapon);
+                continue;
+            }
+            if(weapon.id().equals("summer_boots_gapple")){
+                if(isSummerGapBoots(stack))matches.add(weapon);
                 continue;
             }
             if (!matchesCustomModelData(stack, weapon.requiredCustomModelData())) {
@@ -301,6 +324,12 @@ public class WeaponRegistry {
 
         matches.sort(Comparator.comparingInt(TrackedWeapon::specificityScore).reversed());
         return matches;
+    }
+
+    static boolean isSummerGapBoots(ItemStack stack){
+        var entry=ItemCatalog.find(stack);if(entry==null || !entry.id().equals("summer_boots"))return false;
+        int upgrade=ItemCatalog.heldState(stack,entry).upgradeIndex();
+        return upgrade>=0 && upgrade<entry.upgrades().size() && ItemCatalog.normalize(entry.upgrades().get(upgrade).name()).equals("bindsgoldenapples");
     }
 
     private static boolean matchesCustomModelData(ItemStack stack, String expectedGroup) {
@@ -351,7 +380,7 @@ public class WeaponRegistry {
         return normalized;
     }
 
-    private static void considerMeleeSource(Map<String, TrackedWeapon> chosenByEffect, TrackedWeapon candidate) {
+    static void considerMeleeSource(Map<String, TrackedWeapon> chosenByEffect, TrackedWeapon candidate) {
         if (candidate == null) {
             return;
         }

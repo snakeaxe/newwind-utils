@@ -54,6 +54,8 @@ public class NearbyInteractionTracker {
                 sources.addAll(weaponRegistry.findHandSources(attacker,
                         net.minecraft.world.InteractionHand.OFF_HAND, TrackedWeapon.TriggerType.USE_ENTITY));
                 for (TrackedWeapon weapon : sources) {
+                    // A remote swing does not distinguish Acropsis left-clicks from ability use.
+                    if(weapon.id().equals("acropsis") || weapon.id().equals("acropsis_upgraded"))continue;
                     pendingUses.add(new PendingNearbyUse(
                             attacker.getUUID(),
                             weapon,

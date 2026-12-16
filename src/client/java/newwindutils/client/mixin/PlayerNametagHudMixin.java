@@ -24,7 +24,7 @@ public abstract class PlayerNametagHudMixin {
         Minecraft client = Minecraft.getInstance();
         if(HudPreview.isEditing(client.gui.screen())) return;
         NewwindUtilsConfig config = NewwindUtilsConfigManager.get();
-        if (config.targetHudMode != NewwindUtilsConfig.TargetHudMode.NAMETAG
+        if (!config.targetHudMode.showsNametag()
                 || client.player == null || client.level == null || !(entity instanceof Player player)
                 || entity == client.player || entity.isInvisibleTo(client.player)) return;
         if (NewwindUtilsClient.getTimerManager().getTimersForPlayer(player, client.level.getGameTime()).isEmpty()) return;
@@ -32,7 +32,7 @@ public abstract class PlayerNametagHudMixin {
         for (EffectTimerManager.FocusedTarget target : NewwindUtilsClient.getTimerManager()
                 .getFocusedTargets(client, client.level.getGameTime(), partialTick, config)) {
             if (target.player().getUUID().equals(player.getUUID())) {
-                access.newwindutils$setTimers(NametagHud.frame(target.timers(),client.level.getGameTime(),config));
+                access.newwindutils$setTimers(NametagHud.frame(target.timers(),client.level.getGameTime(),config).prepare(player));
                 break;
             }
         }
@@ -42,7 +42,7 @@ public abstract class PlayerNametagHudMixin {
     private void newwindutils$submitTimers(EntityRenderState state, PoseStack pose, SubmitNodeCollector collector,
                                           CameraRenderState camera, CallbackInfo ci) {
         NametagHud.Frame frame = ((NametagHud.Access)state).newwindutils$getTimers();
-        if (frame.lines().isEmpty()) return;
+        if (frame.isEmpty()) return;
         Vec3 anchor = state.nameTagAttachment != null ? state.nameTagAttachment
                 : new Vec3(0, state.boundingBoxHeight + 0.5, 0);
         // Follow the vanilla nametag's camera-facing transform, with independent styling.
@@ -55,6 +55,7 @@ public abstract class PlayerNametagHudMixin {
         float scale=0.025F*style.scale();
         pose.scale(scale,-scale,scale);
         int light=net.minecraft.util.LightCoordsUtil.lightCoordsWithEmission(state.lightCoords,2);
+        if(!frame.icons().icons().isEmpty())NametagIcons.world(frame,pose,collector,light);
         for(int i=0;i<frame.lines().size();i++) {
             var line=frame.lines().get(i);
             float x=-font.width(line)/2F;
