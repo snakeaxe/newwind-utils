@@ -62,12 +62,12 @@ public class ReminderAppearanceScreen extends MenuScreen {
         }));
     }
     @Override public void onClose(){save();minecraft.gui.setScreen(parent);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float tick){
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();
         g.fill(x(),y(),x()+panelWidth(),y()+panelHeight(),0xF00B1420);g.outline(x(),y(),panelWidth(),panelHeight(),0xFF314B68);
         g.centeredText(font,title,width/2,y()+10,0xFFFFFFFF);
         int px=x()+controls()+24,pw=panelWidth()-controls()-36,py=y()+44,ph=panelHeight()-100;
         g.fill(px,py,px+pw,py+ph,0xFF17283B);g.centeredText(font,"Fitted preview",px+pw/2,py+9,0xFFBDD1E5);
         ReminderAppearance.draw(g,font,c(),List.of("Bind ExamplePlayer","Refresh Poison"),px+pw/2F,py+ph/2F,pw-12,Math.max(20,ph/2-6),1);
-        super.extractRenderState(g,mx,my,tick);
+        super.extractRenderState(g);
     }
 }

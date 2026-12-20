@@ -103,7 +103,7 @@ public class SidebarReader {
 			StringBuilder plain = new StringBuilder();
 			boolean[] afterLabel = {false};
 
-			line.visit((Style style, String text) -> {
+			line.visitUnbounded((Style style, String text) -> {
 				text.codePoints().forEach(cp -> {
 					plain.appendCodePoint(cp);
 					if (!afterLabel[0]) {

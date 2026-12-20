@@ -69,14 +69,14 @@ public class FeatureMenuScreen extends MenuScreen {
         return super.keyPressed(event);
     }
     @Override public void onClose(){minecraft.gui.setScreen(parent);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float tick){
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();
         g.fill(0,0,width,height,0x80000000);
         MenuTheme.panel(g,layout.x(),layout.y(),layout.width(),layout.height());
         g.fill(layout.x()+16,layout.y()+15,layout.x()+19,layout.y()+34,0xFFAA78DC);
         g.text(font,"NEWWIND UTILS",layout.x()+27,layout.y()+15,0xFFF0F5FF,false);
         String hint=switch(tab){case FEATURES->"Explore and plan";case SETTINGS->"HUDs and preferences";};
         g.text(font,hint,layout.x()+27,layout.y()+29,0xFF8D9DB1,false);
-        super.extractRenderState(g,x,y,tick);
+        super.extractRenderState(g);
         int cards=FeatureMenuModel.cards(tab).size();double max=layout.maxScroll(cards);
         if(max>0){int bx=layout.x()+layout.width()-15,vy=layout.viewY(),vh=layout.viewHeight();int thumb=Math.max(22,(int)(vh*(double)vh/layout.totalHeight(cards)));int top=vy+(int)((vh-thumb)*scroll/max);
             g.fill(bx,vy,bx+3,vy+vh,0xFF202D3D);g.fill(bx,top,bx+3,top+thumb,0xFF7193B8);
@@ -93,8 +93,8 @@ public class FeatureMenuScreen extends MenuScreen {
     private final class TabButton extends Clickable {
         private final FeatureMenuModel.Tab value;
         TabButton(int x,int y,int w,FeatureMenuModel.Tab value,Runnable action){super(x,y,w,22,value.label,action);this.value=value;}
-        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float tick){boolean selected=value==tab;
-            g.fill(getX(),getY(),getRight(),getBottom(),selected?0xFF4D3265:isHoveredOrFocused()?0xFF382B49:0xFF211E2C);
+        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();boolean selected=value==tab;
+            g.fill(getX(),getY(),getRight(),getBottom(),selected?0xFF4D3265:(isHovered()||isFocused())?0xFF382B49:0xFF211E2C);
             if(selected)g.fill(getX(),getBottom()-2,getRight(),getBottom(),0xFFAA78DC);
             g.centeredText(font,value.label,getX()+getWidth()/2,getY()+8,selected?0xFFF4F8FF:0xFF9BACBF);
         }
@@ -107,7 +107,7 @@ public class FeatureMenuScreen extends MenuScreen {
         }
         @Override public boolean isMouseOver(double x,double y){return layout.inView(x,y) && super.isMouseOver(x,y);}
         @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){return layout.inView(event.x(),event.y()) && super.mouseClicked(event,doubleClick);}
-        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float tick){
+        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();
             g.enableScissor(layout.viewX(),layout.viewY(),layout.viewX()+layout.viewWidth(),layout.viewY()+layout.viewHeight());
             boolean hover=isFocused() || isHovered() && layout.inView(mx,my);
             g.fill(getX(),getY(),getRight(),getBottom(),hover?0xFF3C2C50:0xFF211E2C);

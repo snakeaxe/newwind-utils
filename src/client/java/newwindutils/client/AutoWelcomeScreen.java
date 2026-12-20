@@ -26,7 +26,7 @@ public final class AutoWelcomeScreen extends MenuScreen {
             SimpleSettingsScreen.number("Between welcomes",()->c.welcomeCooldownSeconds,v->c.welcomeCooldownSeconds=(int)Math.round(v),1,WelcomeQueue.MAX_COOLDOWN_SECONDS,1)
         )));
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float tick){super.extractRenderState(g,x,y,tick);g.centeredText(font,title,width/2,15,0xFFFFFFFF);
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();super.extractRenderState(g);g.centeredText(font,title,width/2,15,0xFFFFFFFF);
         var c=NewwindUtilsConfigManager.get();
         String[] lines={"Preview: "+WelcomeQueue.render(draft,"ExamplePlayer"),c.welcomeJoinDelaySeconds+"s join delay; "+c.welcomeCooldownSeconds+"s between welcomes.","Use {player} for the joining player's name."};
         for(int i=0;i<lines.length;i++)if(174+i*13<height-49)g.centeredText(font,font.plainSubstrByWidth(lines[i],width-24),width/2,174+i*13,0xFFCCCCCC);

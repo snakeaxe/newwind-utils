@@ -137,17 +137,17 @@ public class NewwindUtilsClient implements ClientModInitializer {
     }
 
     private void registerHud() {
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"bind_reminder"),BindReminders::render);
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"bind_reminder"),g->BindReminders.render(g,g.deltaTracker()));
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "effect_timers"),
-                NewwindUtilsHud::render
+                g->NewwindUtilsHud.render(g,g.deltaTracker())
         );
 
         HudElementRegistry.attachElementBefore(
                 VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "self_effect_timers"),
-                NewwindUtilsSelfHud::render
+                g->NewwindUtilsSelfHud.render(g,g.deltaTracker())
         );
     }
 

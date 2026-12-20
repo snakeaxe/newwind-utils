@@ -60,9 +60,9 @@ class SimpleSettingsScreen extends MenuScreen {
     }
     static void persist(){NewwindUtilsConfigManager.save();NewwindUtilsClient.refreshWeaponRegistry();}
     @Override public void onClose(){persist();minecraft.gui.setScreen(parent);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float partialTick){
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float partialTick=g.partialTicks();
         MenuTheme.panel(g,(width-Math.min(384,width-12))/2,5,Math.min(384,width-12),height-10);
-        super.extractRenderState(g,x,y,partialTick);g.centeredText(font,title,width/2,12,0xFFFFFFFF);
+        super.extractRenderState(g);g.centeredText(font,title,width/2,12,0xFFFFFFFF);
         g.centeredText(font,font.plainSubstrByWidth(subtitle,width-20),width/2,31,0xFFBBBBBB);
     }
 }

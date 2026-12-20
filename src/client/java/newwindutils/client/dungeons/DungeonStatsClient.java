@@ -133,11 +133,11 @@ public class DungeonStatsClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> { clearRun(); DungeonScope.reset(); });
 
 		// --- HUD ---
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("stats_hud"), StatsHud::extract);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("stats_hud"), g->StatsHud.extract(g,g.deltaTracker()));
 
 		// The server's scoreboard sidebar (map, Lives, Players): drawn as usual unless hidden in /dstats settings.
-		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, original -> (graphics, deltaTracker) -> {
-			if (!active() || !config.hideSidebar) original.extractRenderState(graphics, deltaTracker);
+		HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, original -> graphics -> {
+			if (!active() || !config.hideSidebar) original.extractRenderState(graphics);
 		});
 
 		// --- Key mappings (change them in Options > Controls > Key Binds > Dungeon Stats) ---

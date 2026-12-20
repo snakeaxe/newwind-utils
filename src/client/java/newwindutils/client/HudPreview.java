@@ -130,7 +130,7 @@ public final class HudPreview {
                 state.toggle();clearWidgets();init();}).bounds(width/2+4,height-28,150,20).build());
         }
         @Override public void onClose(){minecraft.gui.setScreen(parent);}
-        @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float partialTick) {
+        @Override public void extractRenderState(GuiGraphicsExtractor g) {int x=g.mouseX(),y=g.mouseY();float partialTick=g.partialTicks();
             var config=NewwindUtilsConfigManager.get();
             var timers=previewTimers(state.timers(),config,self);
             if(self) NewwindUtilsSelfHud.renderSampleOnScreen(g,minecraft,timers,0,config);
@@ -155,7 +155,7 @@ public final class HudPreview {
             if(!self && config.targetHudMode.showsScreen()
                     && (config.hudX>=width || config.hudY>=height))
                 g.centeredText(font,"HUD X/Y is off screen. Lower it in the editor.",width/2,height/2,0xFFFF9999);
-            super.extractRenderState(g,x,y,partialTick);
+            super.extractRenderState(g);
         }
     }
 }

@@ -16,8 +16,8 @@ final class ArmoryTheme {
     }
     static Button button(String label,int x,int y,int w,int h,Runnable action,boolean selected){
         return new Button(x,y,w,h,Component.literal(label),b->action.run(),supplier->supplier.get()){
-            @Override protected void extractContents(GuiGraphicsExtractor g,int mx,int my,float tick){
-                boolean over=active&&isHoveredOrFocused();int a=getX(),b=getY(),ww=getWidth(),hh=getHeight();
+            @Override protected void extractContents(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();
+                boolean over=active&&(isHovered()||isFocused());int a=getX(),b=getY(),ww=getWidth(),hh=getHeight();
                 g.fill(a+1,b,a+ww-1,b+hh,selected?0xFF51335E:over?0xFF3D2C46:PLUM);
                 g.outline(a,b,ww,hh,selected||over?LIGHT:active?GOLD:0xFF594B60);
                 g.fill(a+2,b+1,a+ww-2,b+2,selected?0xFFB88BC7:0xFF624D69);

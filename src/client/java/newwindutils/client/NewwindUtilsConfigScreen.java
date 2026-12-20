@@ -242,13 +242,13 @@ public class NewwindUtilsConfigScreen extends MenuScreen implements HudPreview.E
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics,int mouseX,int mouseY,float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {int mouseX=graphics.mouseX(),mouseY=graphics.mouseY();float partialTick=graphics.partialTicks();
         if(editorLayout!=null) {
             var l=editorLayout;
             HudPreview.drawPanel(graphics,minecraft,l.previewX(),l.previewY(),l.previewWidth(),l.previewHeight(),
                     NewwindUtilsConfigManager.get(),selfPage,preview);
         }
-        super.extractRenderState(graphics,mouseX,mouseY,partialTick);
+        super.extractRenderState(graphics);
         graphics.centeredText(font,title,width/2,12,0xFFFFFFFF);
         graphics.centeredText(font,"Drag sliders; double-click for an exact value",width/2,27,0xFFBBBBBB);
     }
@@ -276,8 +276,8 @@ public class NewwindUtilsConfigScreen extends MenuScreen implements HudPreview.E
     }
 
     static class SettingSlider extends AbstractSliderButton {
-        @Override public void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float tick){
-            MenuTheme.tile(g,getX(),getY(),getWidth(),getHeight(),isHoveredOrFocused());
+        @Override public void extractWidgetRenderState(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();
+            MenuTheme.tile(g,getX(),getY(),getWidth(),getHeight(),(isHovered()||isFocused()));
             int fill=(int)Math.round(Math.max(0,Math.min(1,value))*(getWidth()-4));
             g.fill(getX()+2,getY()+getHeight()-4,getX()+2+fill,getY()+getHeight()-2,MenuTheme.ACCENT);
             var font=net.minecraft.client.Minecraft.getInstance().font;
@@ -352,8 +352,8 @@ public class NewwindUtilsConfigScreen extends MenuScreen implements HudPreview.E
                     .bounds(width / 2 + 4, height / 2 + 5, 96, 20).build());
         }
         @Override public void onClose() { minecraft.gui.setScreen(parent); }
-        @Override public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float partialTick) {
-            super.extractRenderState(graphics, x, y, partialTick);
+        @Override public void extractRenderState(GuiGraphicsExtractor graphics) {int x=graphics.mouseX(),y=graphics.mouseY();float partialTick=graphics.partialTicks();
+            super.extractRenderState(graphics);
             graphics.centeredText(font, title, width / 2, height / 2 - 55, 0xFFFFFFFF);
             graphics.centeredText(font, error, width / 2, height / 2 + 35, 0xFFFF7777);
         }

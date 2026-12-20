@@ -82,8 +82,8 @@ public class ItemBrowserScreen extends MenuScreen {
     private final class ItemCard extends Button {
         private final ItemCatalog.Entry entry;
         ItemCard(int x,int y,int w,ItemCatalog.Entry entry){super(x,y,w,30,Component.literal(entry.name()),b->minecraft.gui.setScreen(new ItemDetailScreen(ItemBrowserScreen.this,entry)),DEFAULT_NARRATION);this.entry=entry;}
-        @Override protected void extractContents(GuiGraphicsExtractor g,int mx,int my,float tick){
-            MenuTheme.tile(g,getX(),getY(),getWidth(),getHeight(),isHoveredOrFocused());
+        @Override protected void extractContents(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();
+            MenuTheme.tile(g,getX(),getY(),getWidth(),getHeight(),(isHovered()||isFocused()));
             g.fakeItem(icon(entry),getX()+5,getY()+6);
             g.text(font,font.plainSubstrByWidth((ItemCatalog.upgradeOnlyMatch(entry,query)?"+ ":"")+entry.name(),getWidth()-32),getX()+27,getY()+5,MenuTheme.TEXT,false);
             g.text(font,font.plainSubstrByWidth(entry.material(),getWidth()-32),getX()+27,getY()+17,MenuTheme.MUTED,false);
@@ -98,9 +98,9 @@ public class ItemBrowserScreen extends MenuScreen {
         return new ItemStack(BuiltInRegistries.ITEM.getOptional(Identifier.parse(entry.materialId())).orElse(Items.BOOK));
     });}
     @Override public void onClose(){minecraft.gui.setScreen(parent);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mouseX,int mouseY,float tick){
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int mouseX=g.mouseX(),mouseY=g.mouseY();float tick=g.partialTicks();
         MenuTheme.panel(g,panel.x(),panel.y(),panel.width(),panel.height());
-        super.extractRenderState(g,mouseX,mouseY,tick);g.centeredText(font,title,width/2,panel.y()+9,0xFFFFFFFF);
+        super.extractRenderState(g);g.centeredText(font,title,width/2,panel.y()+9,0xFFFFFFFF);
         if(!home)for(int i=0;i<resultButtons.size();i++){
             var entry=matches.get(page*rows()*columns()+i);Button b=resultButtons.get(i);
             if(b.isMouseOver(mouseX,mouseY)){

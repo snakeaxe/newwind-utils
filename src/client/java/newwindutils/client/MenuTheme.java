@@ -25,8 +25,8 @@ public final class MenuTheme {
     }
     private static final class ThemedButton extends Button {
         ThemedButton(int x,int y,int w,int h,Component text,OnPress action,CreateNarration n){super(x,y,w,h,text,action,n==null?DEFAULT_NARRATION:n);}
-        @Override protected void extractContents(GuiGraphicsExtractor g,int mx,int my,float tick){
-            tile(g,getX(),getY(),getWidth(),getHeight(),active&&isHoveredOrFocused());var font=Minecraft.getInstance().font;
+        @Override protected void extractContents(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();
+            tile(g,getX(),getY(),getWidth(),getHeight(),active&&(isHovered()||isFocused()));var font=Minecraft.getInstance().font;
             String s=font.plainSubstrByWidth(getMessage().getString(),Math.max(1,getWidth()-10));g.centeredText(font,s,getX()+getWidth()/2,getY()+(getHeight()-8)/2,active?TEXT:0xFF81778D);
         }
     }

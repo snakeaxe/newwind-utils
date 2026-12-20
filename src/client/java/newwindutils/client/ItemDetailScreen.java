@@ -30,7 +30,7 @@ public final class ItemDetailScreen extends MenuScreen {
     private void text(GuiGraphicsExtractor g,String s,int tx,int ty,int max,int color){g.text(font,font.plainSubstrByWidth(s,Math.max(1,max)),tx,ty,color,false);}
     private void wrapped(GuiGraphicsExtractor g,String s,int tx,int ty,int max,int rows,int color,int mx,int my){var lines=font.split(Component.literal(s),Math.max(1,max));for(int i=0;i<Math.min(rows,lines.size());i++)g.text(font,lines.get(i),tx,ty+i*11,color,false);if(lines.size()>rows && mx>=tx&&mx<tx+max&&my+scroll>=ty&&my+scroll<ty+rows*11)g.setComponentTooltipForNextFrame(font,List.of(Component.literal(s)),mx,my);}
     private String quote(UpgradeCosts.Operation op,int from,int to){if(from>=to)return "Already at target";var plan=UpgradeCosts.levels(op,from,to,NewwindUtilsConfigManager.get());if(!plan.complete())return "Cost unavailable for some levels";return plan.materials().entrySet().stream().map(e->e.getValue()+" × "+e.getKey()).collect(java.util.stream.Collectors.joining(" + "));}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float tick){
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();
         MenuTheme.panel(g,x,y,w,h);MenuTheme.heading(g,entry.name().toUpperCase(Locale.ROOT),width/2,y+11,w-40);
         g.centeredText(font,font.plainSubstrByWidth(entry.type()+" • "+entry.material(),w-32),width/2,y+29,MenuTheme.MUTED);
         g.fill(x+12,y+43,x+w-12,y+44,MenuTheme.EDGE);
@@ -51,7 +51,7 @@ public final class ItemDetailScreen extends MenuScreen {
         if(!entry.upgrades().isEmpty())g.centeredText(font,(page+1)+" / "+Math.max(1,(entry.upgrades().size()+1)/2),left+pw/2,y+h-51,MenuTheme.MUTED);
         if(h<350 && !KeyDrops.isKey(entry))text(g,"Scroll to see more",x+w/2+12,y+h-51,w/2-24,MenuTheme.MUTED);
         if(!notice.isEmpty())g.setComponentTooltipForNextFrame(font,List.of(Component.literal(notice)),mx,my);
-        super.extractRenderState(g,mx,my,tick);
+        super.extractRenderState(g);
     }
     @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical){if(mx>=x&&mx<x+w&&my>=y+48&&my<y+h-62){scroll=Math.max(0,Math.min(Math.max(0,350-h),scroll-vertical*22));return true;}return super.mouseScrolled(mx,my,horizontal,vertical);}
     @Override public void onClose(){minecraft.gui.setScreen(parent);}

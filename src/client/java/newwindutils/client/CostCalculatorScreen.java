@@ -42,8 +42,8 @@ public class CostCalculatorScreen extends MenuScreen {
     }
     private String upgradeName(int index){return index<0 || index>=entry.upgrades().size()?"None":entry.upgrades().get(index).name();}
     @Override public void onClose(){minecraft.gui.setScreen(parent);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float tick){
-        super.extractRenderState(g,x,y,tick);
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();
+        super.extractRenderState(g);
         var c=NewwindUtilsConfigManager.get();
         UpgradeCosts.Plan plan=operation==UpgradeCosts.Operation.UPGRADE?UpgradeCosts.ability(entry,targetUpgrade,currentUpgrade):UpgradeCosts.levels(operation,operation==UpgradeCosts.Operation.SHARPEN?currentSharp:currentUnbreaking,operation==UpgradeCosts.Operation.SHARPEN?targetSharp:targetUnbreaking,c);
         plan=UpgradeCosts.withBase(plan,entry,includeBase);

@@ -4,7 +4,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2fStack;
 
@@ -284,7 +284,7 @@ public class NewwindUtilsHud {
         Identifier skinTexture = player.getSkin().body().texturePath();
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 skinTexture,
                 x,
                 y,
@@ -299,7 +299,7 @@ public class NewwindUtilsHud {
         );
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 skinTexture,
                 x,
                 y,
@@ -316,7 +316,7 @@ public class NewwindUtilsHud {
 
     private static void drawNewwindserverHead(GuiGraphicsExtractor graphics, int x, int y, int size) {
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 NEWWINDSERVER_SKIN,
                 x,
                 y,
@@ -331,7 +331,7 @@ public class NewwindUtilsHud {
         );
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 NEWWINDSERVER_SKIN,
                 x,
                 y,

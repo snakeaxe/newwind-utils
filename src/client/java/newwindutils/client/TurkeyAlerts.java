@@ -27,7 +27,7 @@ public final class TurkeyAlerts {
     }
     public static void register(){
         ClientTickEvents.END_CLIENT_TICK.register(c->{if(c.getConnection()!=connection || c.level==null || !NewwindUtilsConfigManager.get().turkeyAlerts){clear();connection=c.getConnection();}});
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("newwindutils","turkey"),(g,d)->{
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("newwindutils","turkey"),g->{
             var c=Minecraft.getInstance();var cfg=NewwindUtilsConfigManager.get();if(target==null || c.player==null || c.level==null || c.gui.hud.isHidden() || !cfg.turkeyAlerts)return;
             int w=c.getWindow().getGuiScaledWidth();boolean same=dimension.equals(c.level.dimension().toString());
             String line="Turkey-Chan: "+target.x()+" "+target.y()+" "+target.z();

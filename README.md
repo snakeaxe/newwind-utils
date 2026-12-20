@@ -3,7 +3,7 @@
 A client-side Fabric mod for Newwind. Track cooldowns, look up gear and upgrade
 costs, preview a loadout, and keep a record of dungeon runs.
 
-**Minecraft 26.3** | **Java 25** | **Fabric Loader 0.20.1 or newer** | **Fabric API for 26.3**
+**Minecraft 26.4.1** | **Java 25** | **Fabric Loader 0.20.1 or newer** | **Fabric API for 26.4.1**
 
 ## Install
 

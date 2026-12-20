@@ -37,7 +37,7 @@ public final class BindReminderSettings {
             for(int i=page*count;i<Math.min(all.size(),(page+1)*count);i++){var value=all.get(i);var rule=c.bindReminderRules.get(value.id());results.add(button(value.label()+": "+(rule!=null && rule.enabled?"ON":"OFF"),x,70+(i%count)*24,w,()->minecraft.gui.setScreen(new Editor(this,value.id(),value.label()))));}
         }
         @Override public void onClose(){minecraft.gui.setScreen(parent);}
-        @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float tick){super.extractRenderState(g,x,y,tick);g.centeredText(font,title,width/2,12,0xFFFFFFFF);g.centeredText(font,"Uses the tracked effect regardless of weapon source",width/2,27,0xFFBBBBBB);}
+        @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();super.extractRenderState(g);g.centeredText(font,title,width/2,12,0xFFFFFFFF);g.centeredText(font,"Uses the tracked effect regardless of weapon source",width/2,27,0xFFBBBBBB);}
     }
     private static class Editor extends MenuScreen {
         private final Screen parent;private final String key;private final BindReminderRule draft;
@@ -50,6 +50,6 @@ public final class BindReminderSettings {
             addRenderableWidget(MenuTheme.builder(Component.literal("Cancel"),b->onClose()).bounds(x+(w+6)/2,height-54,(w-6)/2,20).build());
         }
         @Override public void onClose(){minecraft.gui.setScreen(parent);}
-        @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float tick){super.extractRenderState(g,x,y,tick);g.centeredText(font,title,width/2,16,0xFFFFFFFF);g.centeredText(font,"Use {player} and {effect}; {bind} also works",width/2,35,0xFFBBBBBB);}
+        @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();super.extractRenderState(g);g.centeredText(font,title,width/2,16,0xFFFFFFFF);g.centeredText(font,"Use {player} and {effect}; {bind} also works",width/2,35,0xFFBBBBBB);}
     }
 }

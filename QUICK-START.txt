@@ -2,7 +2,7 @@ NEWWIND UTILS 1.7.5
 
 Close Minecraft. In Prism, open your instance's mods folder, remove the previous
 Newwind Utils JAR and put newwindutils-1.7.5.jar in its place. Keep your config.
-Requires Minecraft 26.3, Java 25, Fabric Loader 0.20.1+ and matching Fabric API.
+Requires Minecraft 26.4.1, Java 25, Fabric Loader 0.20.1+ and matching Fabric API.
 
 Open M > Wardrobe > Loadout. Click an icon to choose an item or empty that slot.
 Right-click it to cycle upgrades, including no upgrade. A corner badge shows

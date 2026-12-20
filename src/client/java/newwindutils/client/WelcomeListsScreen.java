@@ -14,5 +14,5 @@ public final class WelcomeListsScreen extends MenuScreen {
         addRenderableWidget(MenuTheme.builder(Component.literal("Cancel"),v->onClose()).bounds(x+(w+6)/2,height-28,(w-6)/2,20).build());
     }
     @Override public void onClose(){minecraft.gui.setScreen(parent);}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float t){super.extractRenderState(g,x,y,t);g.centeredText(font,title,width/2,14,0xFFFFFFFF);int left=(width-Math.min(380,width-24))/2;g.text(font,"Whitelist (only these usernames)",left,67,0xFFCCCCCC,false);g.text(font,"Blacklist (always skipped)",left,110,0xFFCCCCCC,false);g.centeredText(font,font.plainSubstrByWidth(error.isEmpty()?"Names ignore case. Blacklist takes priority.":error,width-24),width/2,156,0xFFCCCCCC);}
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float t=g.partialTicks();super.extractRenderState(g);g.centeredText(font,title,width/2,14,0xFFFFFFFF);int left=(width-Math.min(380,width-24))/2;g.text(font,"Whitelist (only these usernames)",left,67,0xFFCCCCCC,false);g.text(font,"Blacklist (always skipped)",left,110,0xFFCCCCCC,false);g.centeredText(font,font.plainSubstrByWidth(error.isEmpty()?"Names ignore case. Blacklist takes priority.":error,width-24),width/2,156,0xFFCCCCCC);}
 }

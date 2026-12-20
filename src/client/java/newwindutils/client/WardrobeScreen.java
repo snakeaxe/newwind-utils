@@ -3,7 +3,9 @@ package newwindutils.client;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -13,7 +15,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import newwindutils.client.WardrobeModel.Slot;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.world.item.*;
 import java.util.*;
 
@@ -170,7 +172,7 @@ public class WardrobeScreen extends MenuScreen {
         }
         for(var control:drawerControls.entrySet()){
             var b=control.getKey();
-            b.visible=open() && slide>=1;
+            b.setVisible(open() && slide>=1);
             b.setX(right()+control.getValue());
         }
     }
@@ -236,7 +238,7 @@ public class WardrobeScreen extends MenuScreen {
     )));}
     @Override public void onClose(){save();minecraft.gui.setScreen(parent);}
     private void sprite(GuiGraphicsExtractor g,String id,int x,int y){
-        g.blitSprite(RenderPipelines.GUI_TEXTURED,Identifier.withDefaultNamespace(id),x,y,9,9);
+        g.blitSprite(GuiPipeline.TEXTURED,Identifier.withDefaultNamespace(id),x,y,9,9);
     }
     private void summary(GuiGraphicsExtractor g){
         int y=floor()+5,x=ox()+17,w=panelWidth()-34,room=bottom()-32-y;
@@ -304,7 +306,7 @@ public class WardrobeScreen extends MenuScreen {
             g.outline(bx-1,by-1,size+2,size+2,ArmoryTheme.GOLD);
             String name=ItemCatalog.normalize(up.name());
             if(name.contains("healthpool") || name.contains("regeneration") || name.contains("healing")){
-                g.blitSprite(RenderPipelines.GUI_TEXTURED,Identifier.withDefaultNamespace("hud/heart/full"),bx,by,size,size);
+                g.blitSprite(GuiPipeline.TEXTURED,Identifier.withDefaultNamespace("hud/heart/full"),bx,by,size,size);
             }else itemAt(g,badge(name).getDefaultInstance(),bx,by,size);
         }
     }
@@ -324,7 +326,7 @@ public class WardrobeScreen extends MenuScreen {
         if(stand!=null){
             int half=slots.get(Slot.HAND).getX()-cx-1;
             int size=Math.max(8,Math.min((int)((h-10)/2.08), (int)(half/1.07)));
-            InventoryScreen.extractEntityInInventoryFollowsMouse(g,cx-half,y+1,cx+half,base+1,size,0.0625F,cx,(y+base+2)/2F,stand);
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(g,cx-half,y+1,cx+half,base+1,size,0.0625F,0F,standRenderState(stand));
         }
         if(slide>0 && x+previewWidth+8<ox()+panelWidth()-10){
             int edge=x+previewWidth+8;
@@ -348,7 +350,7 @@ public class WardrobeScreen extends MenuScreen {
             }
         }
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float tick){
+    @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();
         positionControls();
         ArmoryTheme.panel(g,ox(),oy(),panelWidth(),panelHeight());
         int titleY=oy()+(compact()?9:13),half=font.width(title)/2;
@@ -356,7 +358,7 @@ public class WardrobeScreen extends MenuScreen {
         g.fill(ox()+30,titleY+5,width/2-half-14,titleY+6,ArmoryTheme.GOLD);
         g.fill(width/2+half+14,titleY+5,ox()+panelWidth()-30,titleY+6,ArmoryTheme.GOLD);
         preview(g);summary(g);
-        super.extractRenderState(g,x,y,tick);
+        super.extractRenderState(g);
         drawSlots(g);
         if(x>=ox()+10 && x<ox()+panelWidth()-10 && y>=floor()+4 && y<bottom()-32)
             g.setComponentTooltipForNextFrame(font,List.of(
@@ -367,7 +369,7 @@ public class WardrobeScreen extends MenuScreen {
             g.setComponentTooltipForNextFrame(font,List.of(Component.literal(notice)),x,y);
     }
 
-    @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float tick){g.fill(0,0,width,height,0x990A0710);}
+    @Override public void extractBackground(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();g.fill(0,0,width,height,0x990A0710);}
     private static class Picker extends MenuScreen {
         private final WardrobeScreen parent;private final WardrobeModel.Slot slot;private String query="";private int page;
         private final List<Button> results=new ArrayList<>();private Button pageLabel;
@@ -384,6 +386,19 @@ public class WardrobeScreen extends MenuScreen {
                 var hints=ItemCatalog.searchHints(entry,query);if(!hints.isEmpty())result.setTooltip(Tooltip.create(Component.literal(String.join(" / ",hints))));results.add(result);}
         }
         @Override public void onClose(){minecraft.gui.setScreen(parent);}
-        @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float tick){super.extractRenderState(g,x,y,tick);g.centeredText(font,title,width/2,13,0xFFFFFFFF);}
+        @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();super.extractRenderState(g);g.centeredText(font,title,width/2,13,0xFFFFFFFF);}
+    }
+    /** Front-facing render state for the mannequin (rotation scale 0 keeps it from following the cursor). */
+    private static EntityRenderState standRenderState(RemotePlayer stand){
+        EntityRenderState state=net.minecraft.client.Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(stand).createRenderState(stand,1F);
+        state.shadowPieces.clear();
+        state.outlineColor=0;
+        if(state instanceof LivingEntityRenderState living){
+            living.boundingBoxWidth/=living.scale;
+            living.boundingBoxHeight/=living.scale;
+            living.eyeHeight/=living.scale;
+            living.scale=1F;
+        }
+        return state;
     }
 }

@@ -67,7 +67,7 @@ public final class AuctionReminders {
             button.active=false;Screens.getWidgets(screen).add(button);
         });
         ClientTickEvents.END_CLIENT_TICK.register(AuctionReminders::tick);
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("newwindutils","auctions"),AuctionReminders::render);
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath("newwindutils","auctions"),g->AuctionReminders.render(g,g.deltaTracker()));
     }
     private static void set(Screen screen){
         if(!(screen instanceof AbstractContainerScreen<?> container))return;var o=observe(container);if(o==null)return;
