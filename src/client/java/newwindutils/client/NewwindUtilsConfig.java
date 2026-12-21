@@ -6,7 +6,7 @@ public class NewwindUtilsConfig {
     public boolean autoWelcomeEnabled=false;
     public int welcomeJoinDelaySeconds=3,welcomeCooldownSeconds=5;
     public boolean autoDaily=false;
-    public boolean giveDailyKudos=false;
+    public boolean autoVote=false;
     public String dailiesServer="";
     public java.util.Map<String,Long> dailyReadyAt=new java.util.HashMap<>();
     public boolean welcomeWhitelistOnly=false;

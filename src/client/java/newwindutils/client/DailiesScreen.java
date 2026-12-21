@@ -11,10 +11,14 @@ public final class DailiesScreen {
                 c.autoDaily = !c.autoDaily;
                 c.dailiesServer = Dailies.server();
             }, null, new SimpleSettingsScreen.SideButton(
-                    "Give daily kudos: " + (c.giveDailyKudos ? "On" : "Off"),
-                    "Sends /like SnakeAxe on Newwind when eligible. " + Dailies.status("like"),
-                    () -> c.giveDailyKudos = !c.giveDailyKudos)),
+                    "Auto /vote auto: " + (c.autoVote ? "On" : "Off"),
+                    "Sends /vote auto every 24 hours when off cooldown. Needs max rank. " + Dailies.status("vote"),
+                    () -> {
+                        c.autoVote = !c.autoVote;
+                        c.dailiesServer = Dailies.server();
+                    })),
             SimpleSettingsScreen.action(() -> "Daily: " + Dailies.status("daily"), () -> {}),
+            SimpleSettingsScreen.action(() -> "Vote: " + Dailies.status("vote"), () -> {}),
             SimpleSettingsScreen.action(() -> "Retry paused cooldowns", Dailies::retryPaused)
         )));
     }

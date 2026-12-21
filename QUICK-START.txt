@@ -1,8 +1,8 @@
-NEWWIND UTILS 1.7.5
+NEWWIND UTILS 1.7.7
 
 Close Minecraft. In Prism, open your instance's mods folder, remove the previous
-Newwind Utils JAR and put newwindutils-1.7.5.jar in its place. Keep your config.
-Requires Minecraft 26.4.1, Java 25, Fabric Loader 0.20.1+ and matching Fabric API.
+Newwind Utils JAR and put newwindutils-1.7.7-mc26.4.jar in its place. Keep your config.
+Requires Minecraft 26.4 or 26.4.1, Java 25, Fabric Loader 0.20.0+ and matching Fabric API.
 
 Open M > Wardrobe > Loadout. Click an icon to choose an item or empty that slot.
 Right-click it to cycle upgrades, including no upgrade. A corner badge shows
@@ -24,9 +24,9 @@ recipes and 424 documented key links. The refresh fixed 20 invalid item IDs.
 Wiki source https://wiki.newwindserver.com/gods
 
 Press M to open Features, B for item search or U for HUD settings.
-Under Dailies, the small Give daily kudos button beside Auto /daily enables
-/like SnakeAxe on Newwind. Both options start off. Hover over the kudos
-button for the command and cooldown. Use Retry paused cooldowns if needed.
+Under Dailies, the small button beside Auto /daily enables Auto /vote auto,
+which claims every vote once a day (max rank only). Both options start off.
+Use Retry paused cooldowns if needed.
 
 To use integrated Dungeon Stats, remove the standalone Dungeon Stats JAR.
 Keep config/dungeonstats and enable the feature from M > Dungeon Stats.

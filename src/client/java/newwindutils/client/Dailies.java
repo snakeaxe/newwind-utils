@@ -8,17 +8,17 @@ public final class Dailies {
     private static Object connection;private static long joined,nextSend,sentAt;private static String pending="",scope="";private static boolean checked;
     public static String server(){var c=Minecraft.getInstance();return c.getCurrentServer()==null?"":c.getCurrentServer().ip;}
     private static String key(String command){var c=Minecraft.getInstance();return server()+"/"+(c.player==null?"":c.player.getUUID())+"/"+command;}
-    private static boolean enabled(String command){var c=NewwindUtilsConfigManager.get();return DailyCooldown.shouldRun(command,server(),c.dailiesServer,c.autoDaily,c.giveDailyKudos);}
+    private static boolean enabled(String command){var c=NewwindUtilsConfigManager.get();return DailyCooldown.shouldRun(command,server(),c.dailiesServer,c.autoDaily,c.autoVote);}
     public static void notice(String message,boolean overlay){
         if(overlay || Minecraft.getInstance().player==null)return;
-        for(String command:new String[]{"daily","like"}){long seconds=DailyCooldown.remaining(command,message);if(seconds<0)continue;
+        for(String command:DailyCooldown.COMMANDS){long seconds=DailyCooldown.remaining(command,message);if(seconds<0)continue;
             var c=NewwindUtilsConfigManager.get();c.dailyReadyAt.put(key(command),System.currentTimeMillis()+(seconds+65)*1000);NewwindUtilsConfigManager.save();
             if(pending.equals(command)){pending="";nextSend=System.currentTimeMillis()+5000;}
         }
     }
     public static void retryPaused() {
         var config = NewwindUtilsConfigManager.get();
-        for (String command : new String[]{"daily", "like"}) {
+        for (String command : DailyCooldown.COMMANDS) {
             if (enabled(command) && !pending.equals(command)) config.dailyReadyAt.remove(key(command), -1L);
         }
     }
@@ -56,7 +56,7 @@ public final class Dailies {
         }
         if(now<nextSend || now-joined<10000)return;
         var cfg=NewwindUtilsConfigManager.get();
-        for(String command:new String[]{"daily","like"}){long ready=cfg.dailyReadyAt.getOrDefault(key(command),0L);
+        for(String command:DailyCooldown.COMMANDS){long ready=cfg.dailyReadyAt.getOrDefault(key(command),0L);
             if(enabled(command) && ready>=0 && now>=ready){
                 // Persist a paused state first: reconnects cannot repeat unanswered attempts.
                 cfg.dailyReadyAt.put(key(command), -1L);
@@ -67,5 +67,5 @@ public final class Dailies {
             }
         }
     });}
-    private static void send(String command){var c=Minecraft.getInstance();if(c.getConnection()!=null)c.getConnection().sendCommand(command.equals("like")?"like SnakeAxe":"daily");}
+    private static void send(String command){var c=Minecraft.getInstance();if(c.getConnection()!=null)c.getConnection().sendCommand(DailyCooldown.serverCommand(command));}
 }
