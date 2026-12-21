@@ -4,6 +4,8 @@ import java.nio.file.Files;
 import newwindutils.client.dungeons.StatsData;
 
 public final class RegressionChecks {
+    private static String id(ItemCatalog.Entry entry) { return entry == null ? "none" : entry.id(); }
+
     public static void main(String[] args) throws Exception {
         String server = "play.newwindserver.com:25565";
         assert !DailyCooldown.shouldRun("vote", server, "", true, false);
@@ -47,6 +49,16 @@ public final class RegressionChecks {
             }
             Files.delete(dir);
         }
+        // Held-item identity: lore mechanics beat the vanilla "Diamond Sword" name, renames and lookalike effects.
+        String sword = "minecraft:diamond_sword";
+        assert id(ItemCatalog.identify(sword, "Diamond Sword", "Diamond Sword",
+                java.util.List.of("- Christmas Spirit Heals You", "Upgraded: Increased Critical Damage"))).equals("snowy_tsarloch");
+        assert id(ItemCatalog.identify(sword, "Diamond Sword", "My Cool Blade", java.util.List.of("- Christmas Spirit Heals You"))).equals("snowy_tsarloch");
+        assert id(ItemCatalog.identify(sword, "Diamond Sword", "Tsarloch", java.util.List.of())).equals("snowy_tsarloch");
+        assert id(ItemCatalog.identify(sword, "Diamond Sword", "Tsarloch", java.util.List.of("- Binds the Enemy"))).equals("stasis");
+        assert id(ItemCatalog.identify(sword, "Diamond Sword", "Diamond Sword", java.util.List.of("- Freezes the Enemy", "- Binds the Enemy"))).equals("polaris");
+        assert id(ItemCatalog.identify(sword, "Diamond Sword", "Diamond Sword", java.util.List.of())).equals("sharpened_vanilla");
+        assert ItemCatalog.identify(sword, "Diamond Sword", "Diamond Sword", java.util.List.of("- Some Unknown Mechanic")) == null;
         System.out.println("Daily commands, reminders, backups and dungeon checks passed.");
     }
 }
