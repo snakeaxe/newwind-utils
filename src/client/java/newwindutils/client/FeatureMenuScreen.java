@@ -58,7 +58,7 @@ public class FeatureMenuScreen extends MenuScreen {
     }
     private boolean barHit(double x,double y){return layout.maxScroll(FeatureMenuModel.cards(tab).size())>0 && x>=layout.x()+layout.width()-20 && x<layout.x()+layout.width()-8 && y>=layout.viewY() && y<layout.viewY()+layout.viewHeight();}
     private void dragBar(double y){int cards=FeatureMenuModel.cards(tab).size();double max=layout.maxScroll(cards);double thumb=Math.max(22,layout.viewHeight()*(double)layout.viewHeight()/layout.totalHeight(cards));scrollTo((y-layout.viewY()-thumb/2)/(layout.viewHeight()-thumb)*max);}
-    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){if(event.button()==0 && barHit(event.x(),event.y())){draggingBar=true;dragBar(event.y());return true;}return super.mouseClicked(event,doubleClick);}
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){if(event.isLeftMouse() && barHit(event.x(),event.y())){draggingBar=true;dragBar(event.y());return true;}return super.mouseClicked(event,doubleClick);}
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){if(draggingBar){dragBar(event.y());return true;}return super.mouseDragged(event,dx,dy);}
     @Override public boolean mouseReleased(MouseButtonEvent event){if(draggingBar){draggingBar=false;return true;}return super.mouseReleased(event);}
     @Override public boolean keyPressed(KeyEvent event){
@@ -72,7 +72,7 @@ public class FeatureMenuScreen extends MenuScreen {
     @Override public void extractRenderState(GuiGraphicsExtractor g){int x=g.mouseX(),y=g.mouseY();float tick=g.partialTicks();
         g.fill(0,0,width,height,0x80000000);
         MenuTheme.panel(g,layout.x(),layout.y(),layout.width(),layout.height());
-        g.fill(layout.x()+16,layout.y()+15,layout.x()+19,layout.y()+34,0xFFAA78DC);
+        g.fill(layout.x()+16,layout.y()+15,layout.x()+19,layout.y()+34,MenuTheme.ACCENT);
         g.text(font,"NEWWIND UTILS",layout.x()+27,layout.y()+15,0xFFF0F5FF,false);
         String hint=switch(tab){case FEATURES->"Explore and plan";case SETTINGS->"HUDs and preferences";};
         g.text(font,hint,layout.x()+27,layout.y()+29,0xFF8D9DB1,false);
@@ -95,7 +95,7 @@ public class FeatureMenuScreen extends MenuScreen {
         TabButton(int x,int y,int w,FeatureMenuModel.Tab value,Runnable action){super(x,y,w,22,value.label,action);this.value=value;}
         @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g){int mx=g.mouseX(),my=g.mouseY();float tick=g.partialTicks();boolean selected=value==tab;
             g.fill(getX(),getY(),getRight(),getBottom(),selected?0xFF4D3265:(isHovered()||isFocused())?0xFF382B49:0xFF211E2C);
-            if(selected)g.fill(getX(),getBottom()-2,getRight(),getBottom(),0xFFAA78DC);
+            if(selected)g.fill(getX(),getBottom()-2,getRight(),getBottom(),MenuTheme.ACCENT);
             g.centeredText(font,value.label,getX()+getWidth()/2,getY()+8,selected?0xFFF4F8FF:0xFF9BACBF);
         }
     }

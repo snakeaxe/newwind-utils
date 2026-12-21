@@ -34,18 +34,25 @@ public final class HudPreview {
     }
     static void drawPanel(GuiGraphicsExtractor g,Minecraft client,int x,int y,int width,int height,
                           NewwindUtilsConfig config,boolean self,State state) {
-        g.fill(x,y,x+width,y+height,0xDF0A111B);
-        g.outline(x,y,width,height,0xFF40526A);
-        String heading=self?"Self HUD preview":"Live preview - sample timers";
+        LunarUi.round(g,x,y,width,height,0xCC0C0C12);
+        String heading=self?"Self HUD preview":"Live preview";
         g.centeredText(client.font,client.font.plainSubstrByWidth(heading,width-10),x+width/2,y+7,0xFFE4EEFF);
         boolean compact=height<150;
-        if(!compact) g.centeredText(client.font,"Fitted to panel",x+width/2,y+21,0xFF9FAFC6);
+        if(!compact) g.centeredText(client.font,"Sample timers",x+width/2,y+21,0xFF7D8292);
         int top=y+(compact?21:36),available=Math.max(5,height-(compact?54:69));
         g.enableScissor(x+3,top,x+width-3,top+available);
         List<ActiveEffectTimer> timers=previewTimers(state.timers(),config,self);
-        if(self) {
+        if(self && config.selfHudStyle==NewwindUtilsConfig.SelfHudStyle.BARS) {
+            var sorted=SelfBarsHud.sorted(timers,0);
+            int bw=SelfBarsHud.width(client),bh=SelfBarsHud.height(sorted.size());
+            float scale=fit(config.selfHudScale,bw,bh,width-14,available-4);
+            var pose=g.pose();pose.pushMatrix();
+            pose.translate(x+(width-bw*scale)/2,top+(available-bh*scale)/2);pose.scale(scale,scale);
+            SelfBarsHud.drawLocal(g,client,sorted,0);
+            pose.popMatrix();
+        } else if(self) {
             var size=NewwindUtilsSelfHud.measure(client,timers,0,config);
-            float scale=fit(config.hudScale,size.width(),size.height(),width-14,available-4);
+            float scale=fit(config.selfHudScale,size.width(),size.height(),width-14,available-4);
             var pose=g.pose();pose.pushMatrix();
             pose.translate(x+(width-size.width()*scale)/2,top+(available-size.height()*scale)/2);
             pose.scale(scale,scale);
@@ -76,6 +83,15 @@ public final class HudPreview {
     static float fit(float desired,float contentWidth,float contentHeight,float width,float height) {
         return Math.max(0.01F,Math.min(desired,Math.min(Math.max(1,width)/Math.max(1,contentWidth),
                 Math.max(1,height)/Math.max(1,contentHeight))));
+    }
+    /** Preview panel for the nametag-only enemy timers in the mods menu. */
+    static void drawNametagPanel(GuiGraphicsExtractor g,Minecraft client,int x,int y,int width,int height,NewwindUtilsConfig config,State state){
+        LunarUi.round(g,x,y,width,height,0xCC0C0C12);
+        g.centeredText(client.font,"Live preview",x+width/2,y+7,0xFFE4EEFF);
+        int top=y+21,available=Math.max(5,height-28);
+        g.enableScissor(x+3,top,x+width-3,top+available);
+        drawNametagScene(g,client,x+7,top,width-14,available,config,previewTimers(state.timers(),config,false));
+        g.disableScissor();
     }
     private static void drawNametagScene(GuiGraphicsExtractor g,Minecraft client,int x,int y,int width,int height,
                                          NewwindUtilsConfig config,List<ActiveEffectTimer> timers) {

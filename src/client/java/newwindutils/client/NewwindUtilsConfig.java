@@ -13,6 +13,15 @@ public class NewwindUtilsConfig {
     public String welcomeWhitelist="",welcomeBlacklist="";
     public String autoWelcomeMessage="WB {player}";
 
+    // Troll tab
+    public boolean trollLikeEnabled=false,trollDislikeEnabled=false;
+    /** When each auto /like or /dislike may run again, keyed server/player/command (from the server's cooldown reply). */
+    public java.util.Map<String,Long> trollVoteReadyAt=new java.util.HashMap<>();
+    public String trollLikeList="",trollDislikeList="";
+    public boolean trollGgEnabled=false;
+    public String trollGgWinMessage="GG",trollGgLoseMessage="GG, nice fight";
+    public int trollGgCooldownSeconds=5;
+
     public boolean auctionRemindersEnabled=true,auctionShowTimers=true,auctionShowPopup=true;
     public int auctionLeadSeconds=90;
     public double auctionX=50,auctionY=0,auctionScale=1,auctionPopupX=50,auctionPopupY=25,auctionPopupScale=1.4;
@@ -83,6 +92,13 @@ public class NewwindUtilsConfig {
     public int selfHudX = -1;
     public int selfHudY = 10;
     public boolean showSelfHud = true;
+    // 0 means "not set yet": the first load copies the shared hudScale.
+    public float selfHudScale = 0F;
+    public boolean targetHudEnabled = true;
+    public SelfHudStyle selfHudStyle = SelfHudStyle.BARS;
+    // -1 = beside the crosshair
+    public int selfBarsX = -1, selfBarsY = -1;
+    public java.util.List<String> favoriteMods = new java.util.ArrayList<>();
 
     public int headSize = 20;
     public boolean showPlayerHeads = true;
@@ -131,6 +147,10 @@ public class NewwindUtilsConfig {
     public void clamp() {
         welcomeJoinDelaySeconds=clampInt(welcomeJoinDelaySeconds,0,WelcomeQueue.MAX_JOIN_DELAY_SECONDS);
         welcomeCooldownSeconds=clampInt(welcomeCooldownSeconds,1,WelcomeQueue.MAX_COOLDOWN_SECONDS);
+        trollGgCooldownSeconds=clampInt(trollGgCooldownSeconds,1,60);
+        if(trollVoteReadyAt==null)trollVoteReadyAt=new java.util.HashMap<>();trollVoteReadyAt.values().removeIf(java.util.Objects::isNull);if(trollLikeList==null)trollLikeList="";if(trollDislikeList==null)trollDislikeList="";
+        if(trollGgWinMessage==null)trollGgWinMessage="GG";if(trollGgLoseMessage==null)trollGgLoseMessage="GG, nice fight";
+
         if(autoWelcomeMessage!=null)autoWelcomeMessage=autoWelcomeMessage.replace(":random:","").trim();
         if(dailyReadyAt==null)dailyReadyAt=new java.util.HashMap<>();dailyReadyAt.values().removeIf(java.util.Objects::isNull);if(dailiesServer==null)dailiesServer="";
         sharpenEmbersPerLevel=90;sharpenEggsPerLevel=90;reinforceCoinsPerLevel=90;reinforceRemsPerLevel=90;embersPerEgg=4;eggsPerStack=64;
@@ -188,6 +208,13 @@ public class NewwindUtilsConfig {
 
         headSize = clampInt(headSize, 12, 48);
         hudScale = clampFloat(hudScale, 0.50F, 3.0F);
+        if (!Float.isFinite(selfHudScale) || selfHudScale <= 0) selfHudScale = hudScale;
+        selfHudScale = clampFloat(selfHudScale, 0.50F, 3.0F);
+        if (selfHudStyle == null) selfHudStyle = SelfHudStyle.BARS;
+        selfBarsX = clampInt(selfBarsX, -1, 5000);
+        selfBarsY = clampInt(selfBarsY, -1, 5000);
+        if (favoriteMods == null) favoriteMods = new java.util.ArrayList<>();
+        favoriteMods.removeIf(java.util.Objects::isNull);
         nameScale = clampFloat(nameScale, 0.75F, 3.0F);
 
         barWidth = clampInt(barWidth, 40, 300);
@@ -241,6 +268,8 @@ public class NewwindUtilsConfig {
     private static double clampDouble(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
     }
+
+    public enum SelfHudStyle { BARS, CLASSIC }
 
     public enum NametagLayout {
         STACKED("Stacked"), INLINE("One line");

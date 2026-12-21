@@ -11,19 +11,31 @@ costs, preview a loadout, and keep a record of dungeon runs.
    the mod JAR for your version. Use the `mc26.4` JAR for 26.4 and 26.4.1, or the `mc26.3` JAR for 26.3. This branch builds the 26.4 JAR; the `mc26.3` branch builds the 26.3 one. To build, follow [Build](#build).
 2. Close Minecraft. Replace the old Newwind Utils JAR in your instance's
    `mods` folder. Keep your `config` folder.
-3. Start Minecraft and press **M**. Use **B** for item search and **U** for HUD
-   settings. All three keys can be changed in Minecraft Controls.
+3. Start Minecraft and press **M** for the NWutils mods menu. Use **B** for the
+   wiki and **U** for the HUD editor. All three keys can be changed in Minecraft
+   Controls.
 
 If you already use standalone Dungeon Stats, remove its JAR to use the integrated
 version. The mod reads your existing `config/dungeonstats` saves.
 
 ## Features
 
-- **Target and self HUDs** show separate Bind, Gapple, Food and Elytra timers.
-  Choose screen cards, nametags or both for targets. Preview the layout and
-  customize effect visibility and reminders.
-- **Item search** finds items by category or lore. Look up key drops, inspect
-  the held item, or calculate upgrade materials and sharpening costs.
+- **NWutils mods menu** (M) has one tile per feature. Turn features on and off,
+  star favorites, and open simple settings pages. Filter by HUD, PvP, Newwind,
+  Tools or Troll.
+- **HUD editor** (U) shows every enabled HUD with sample data. Drag to move,
+  scroll to resize, right-click for settings and press R to reset. The NWutils
+  button in the middle fades out while you drag.
+- **Nametag timers and self HUD** show separate Bind, Gapple, Food and Elytra
+  timers. Enemy timers appear above nametags. The self HUD has bar and classic
+  styles.
+- **Wiki** (B) lists items by category with a search for names, effects and
+  upgrades. Click an item to see its stats, effects and upgrades beside the list.
+  Items are drawn as real items, so they use your resource pack.
+- **Cost planner** shows what it takes to max an item. Sharpness, Unbreaking and
+  the upgrade each get a row with a start and a target, and the grand total adds
+  up every ticked row. Start from your held item, the base item or your own
+  numbers. Rune tiers add up each tier in between.
 - **Wardrobe** previews equipment, health, defense and on-hit effects.
 - **Auction reminders** let you set an alert from an auction listing. A tilde
   marks an approximate countdown.
@@ -41,8 +53,25 @@ that command until you choose **Retry paused cooldowns**.
 
 **Auto Welcome Back** sends a customizable public greeting. Set the delay,
 cooldown and player lists in the menu. The blacklist takes priority. Optional
-readable Obscura joins show a Tab match only when a single recent addition
-matches the join.
+readable Obscura joins and leaves show a Tab match only when a single recent
+change to the Tab list matches the message.
+
+The **Troll** tab is off by default:
+
+- **Auto /like** and **Auto /dislike** run the command for each name on your
+  lists, even if the player is offline. The mod reads the cooldown from the
+  server's reply and waits until it ends. A name on both lists is only disliked.
+- **Auto GG** sends a win message after you kill a player and a lose message
+  after a player kills you. It reads death messages in the form "victim ... by
+  killer ...".
+
+## New in 1.8.0
+
+The Lunar-style NWutils menu, HUD editor, wiki and cost planner replace the
+older menus, in a green theme. Enemy bind timers now appear above nametags only,
+not as screen cards. Hidden Obscura leaves are named like joins. The Troll tab
+adds Auto /like, Auto /dislike and Auto GG. Held items are identified by
+weighing their lore, name and server data together.
 
 ## Wardrobe and catalog in 1.7.5
 
@@ -72,9 +101,11 @@ a settings or stats file, check its directory for a recovery copy ending in `.ba
 ## Build
 
 With JDK 25 selected, run `.\gradlew.bat build` on Windows or `./gradlew build`
-on macOS and Linux. Use `build/libs/newwindutils-1.7.5.jar` in Minecraft.
+on macOS and Linux. Use `build/libs/newwindutils-1.8.0+mc26.4.jar` (or the
+`mc26.3` JAR from that branch) in Minecraft.
 The separate `-sources.jar` is for developers.
 
 The build runs regression checks for daily commands, auction timers, file
-backups and dungeon data. Check the menus and server-specific behavior in
+backups, dungeon data, item identity, Tab matching, the Troll tab and upgrade
+costs. Check the menus and server-specific behavior in
 Minecraft before relying on the displayed values.
