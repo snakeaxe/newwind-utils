@@ -184,17 +184,20 @@ public class ModConfig {
 
 	public static ModConfig load(Path file) {
 		if (Files.exists(file)) {
+			ModConfig loaded = null;
 			try (Reader reader = Files.newBufferedReader(file)) {
 				ModConfig config = GSON.fromJson(reader, ModConfig.class);
-				if (config != null && config.categories != null) {
-					config.upgrade();
-					config.save(file); // writes any settings added in newer versions of the mod
-					return config;
-				}
-                throw new IOException("Missing dungeon settings");
+				if (config == null || config.categories == null) throw new IOException("Missing dungeon settings");
+				config.upgrade();
+				loaded = config;
 			} catch (Exception e) {
 				JsonFiles.preserve(file);
 				DungeonStatsClient.LOGGER.error("Could not read {}, using defaults", file, e);
+			}
+			if (loaded != null) {
+				// Save after the reader is closed: Windows cannot replace a file that is still open.
+				loaded.save(file); // writes any settings added in newer versions of the mod
+				return loaded;
 			}
 		}
 

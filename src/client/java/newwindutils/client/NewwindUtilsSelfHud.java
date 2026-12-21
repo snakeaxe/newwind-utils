@@ -34,7 +34,8 @@ public class NewwindUtilsSelfHud {
             return;
         }
 
-        renderSampleOnScreen(graphics,client,selfTimers,gameTime,config);
+        if (config.selfHudStyle == NewwindUtilsConfig.SelfHudStyle.BARS) SelfBarsHud.render(graphics,client,selfTimers,gameTime,config);
+        else renderSampleOnScreen(graphics,client,selfTimers,gameTime,config);
     }
     record Size(int width,int height) {}
     static Size measure(Minecraft client,List<ActiveEffectTimer> selfTimers,long gameTime,NewwindUtilsConfig config) {
@@ -50,24 +51,28 @@ public class NewwindUtilsSelfHud {
     }
     static void renderSampleOnScreen(GuiGraphicsExtractor graphics,Minecraft client,List<ActiveEffectTimer> selfTimers,
                                      long gameTime,NewwindUtilsConfig config) {
-        Size size=measure(client,selfTimers,gameTime,config);
+        Placement p=placement(client,measure(client,selfTimers,gameTime,config),config);
+        Matrix3x2fStack matrices = graphics.pose();
+        matrices.pushMatrix();
+        matrices.scale(p.scale(), p.scale());
+        drawPanel(graphics,client,selfTimers,gameTime,config,p.x(),p.y());
+        matrices.popMatrix();
+    }
+    /** x/y are in scaled units; multiply by scale for screen pixels. */
+    record Placement(int x,int y,float scale,Size size) {}
+    static Placement placement(Minecraft client,Size size,NewwindUtilsConfig config) {
         int width=size.width(),height=size.height();
-        float hudScale = Math.min(config.hudScale, Math.min(
+        float hudScale = Math.min(config.selfHudScale, Math.min(
                 (client.getWindow().getGuiScaledWidth() - 12F) / width,
                 (client.getWindow().getGuiScaledHeight() - 12F) / height));
         hudScale = Math.max(0.01F, hudScale);
-        Matrix3x2fStack matrices = graphics.pose();
-        matrices.pushMatrix();
-        matrices.scale(hudScale, hudScale);
         int screenWidth = Math.round(client.getWindow().getGuiScaledWidth() / hudScale);
         int screenHeight = Math.round(client.getWindow().getGuiScaledHeight() / hudScale);
         int x = config.selfHudX < 0
                 ? Math.max(0, screenWidth - width - PADDING)
                 : Math.min(Math.round(config.selfHudX / hudScale), Math.max(0, screenWidth - width));
         int y = Math.min(Math.round(config.selfHudY / hudScale), Math.max(0, screenHeight - height));
-
-        drawPanel(graphics,client,selfTimers,gameTime,config,x,y);
-        matrices.popMatrix();
+        return new Placement(x,y,hudScale,size);
     }
     static void drawPanel(GuiGraphicsExtractor graphics,Minecraft client,List<ActiveEffectTimer> selfTimers,
                           long gameTime,NewwindUtilsConfig config,int x,int y) {

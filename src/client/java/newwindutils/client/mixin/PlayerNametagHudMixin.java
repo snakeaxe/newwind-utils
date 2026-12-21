@@ -24,7 +24,7 @@ public abstract class PlayerNametagHudMixin {
         Minecraft client = Minecraft.getInstance();
         if(HudPreview.isEditing(client.gui.screen())) return;
         NewwindUtilsConfig config = NewwindUtilsConfigManager.get();
-        if (!config.targetHudMode.showsNametag()
+        if (!config.targetHudEnabled
                 || client.player == null || client.level == null || !(entity instanceof Player player)
                 || entity == client.player || entity.isInvisibleTo(client.player)) return;
         if (NewwindUtilsClient.getTimerManager().getTimersForPlayer(player, client.level.getGameTime()).isEmpty()) return;

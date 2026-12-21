@@ -17,11 +17,10 @@ public final class ItemDetailScreen extends MenuScreen {
         icon=new ItemStack(BuiltInRegistries.ITEM.getOptional(Identifier.parse(entry.materialId())).orElse(Items.BOOK));
         if(minecraft.player!=null)for(int i=0;i<minecraft.player.getInventory().getContainerSize();i++){var stack=minecraft.player.getInventory().getItem(i);var match=ItemCatalog.find(stack);if(match!=null&&match.id().equals(entry.id())){icon=stack.copyWithCount(1);break;}}
         abilities=new ArrayList<>();if(!entry.summary().isBlank())abilities.add(entry.summary());for(String effect:entry.effects())abilities.add("• "+effect);
-        int footer=y+h-30,bw=(w-38)/4;
-        button("Identify held",x+10,footer,bw,()->{if(minecraft.player!=null){notice=CatalogIdentity.register(minecraft.player.getMainHandItem(),entry,NewwindUtilsConfigManager.get());NewwindUtilsConfigManager.save();}});
-        button("Costs",x+16+bw,footer,bw,()->minecraft.gui.setScreen(new CostCalculatorScreen(this,entry)));
-        addRenderableWidget(MenuTheme.builder(Component.literal("Wiki"),ConfirmLinkScreen.confirmLink(this,URI.create(entry.source()))).bounds(x+22+2*bw,footer,bw,20).build());
-        button("Back",x+28+3*bw,footer,bw,this::onClose);
+        int footer=y+h-30,bw=(w-32)/3;
+        button("Costs",x+10,footer,bw,()->minecraft.gui.setScreen(new CostCalculatorScreen(this,entry)));
+        addRenderableWidget(MenuTheme.builder(Component.literal("Wiki"),ConfirmLinkScreen.confirmLink(this,URI.create(entry.source()))).bounds(x+16+bw,footer,bw,20).build());
+        button("Back",x+22+2*bw,footer,bw,this::onClose);
         int count=Math.max(1,(entry.upgrades().size()+1)/2);
         button("<",x+12,y+h-57,24,()->page=Math.floorMod(page-1,count));
         button(">",x+w/2-36,y+h-57,24,()->page=(page+1)%count);

@@ -72,7 +72,7 @@ public class FeatureMenuScreen extends MenuScreen {
     @Override public void extractRenderState(GuiGraphicsExtractor g,int x,int y,float tick){
         g.fill(0,0,width,height,0x80000000);
         MenuTheme.panel(g,layout.x(),layout.y(),layout.width(),layout.height());
-        g.fill(layout.x()+16,layout.y()+15,layout.x()+19,layout.y()+34,0xFFAA78DC);
+        g.fill(layout.x()+16,layout.y()+15,layout.x()+19,layout.y()+34,MenuTheme.ACCENT);
         g.text(font,"NEWWIND UTILS",layout.x()+27,layout.y()+15,0xFFF0F5FF,false);
         String hint=switch(tab){case FEATURES->"Explore and plan";case SETTINGS->"HUDs and preferences";};
         g.text(font,hint,layout.x()+27,layout.y()+29,0xFF8D9DB1,false);
@@ -95,7 +95,7 @@ public class FeatureMenuScreen extends MenuScreen {
         TabButton(int x,int y,int w,FeatureMenuModel.Tab value,Runnable action){super(x,y,w,22,value.label,action);this.value=value;}
         @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float tick){boolean selected=value==tab;
             g.fill(getX(),getY(),getRight(),getBottom(),selected?0xFF4D3265:isHoveredOrFocused()?0xFF382B49:0xFF211E2C);
-            if(selected)g.fill(getX(),getBottom()-2,getRight(),getBottom(),0xFFAA78DC);
+            if(selected)g.fill(getX(),getBottom()-2,getRight(),getBottom(),MenuTheme.ACCENT);
             g.centeredText(font,value.label,getX()+getWidth()/2,getY()+8,selected?0xFFF4F8FF:0xFF9BACBF);
         }
     }
