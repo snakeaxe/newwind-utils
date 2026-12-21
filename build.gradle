@@ -32,11 +32,15 @@ dependencies {
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def props = [
+		"version": project.version,
+		"minecraft_dependency": project.minecraft_dependency,
+		"loader_dependency": project.loader_dependency
+	]
+	inputs.properties props
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand props
 	}
 }
 

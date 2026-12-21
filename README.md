@@ -3,12 +3,12 @@
 A client-side Fabric mod for Newwind. Track cooldowns, look up gear and upgrade
 costs, preview a loadout, and keep a record of dungeon runs.
 
-**Minecraft 26.3** | **Java 25** | **Fabric Loader 0.20.1 or newer** | **Fabric API for 26.3**
+**Minecraft 26.3** | **Java 25** | **Fabric Loader 0.19.3 or newer** | **Fabric API for 26.3**
 
 ## Install
 
 1. Open [Releases](https://github.com/snakeaxe/newwind-utils/releases) and download
-   the mod JAR for your version. To build 1.7.5 from this branch, follow [Build](#build).
+   the mod JAR for your version. This `mc26.3` branch builds the 26.3 JAR (26.4 and 26.4.1 are on `main`). To build, follow [Build](#build).
 2. Close Minecraft. Replace the old Newwind Utils JAR in your instance's
    `mods` folder. Keep your `config` folder.
 3. Start Minecraft and press **M**. Use **B** for item search and **U** for HUD
@@ -34,10 +34,9 @@ version. The mod reads your existing `config/dungeonstats` saves.
 
 ### Optional chat and commands
 
-Under **M > Dailies**, **Auto /daily** and **Give daily kudos** are independent
-and off by default. The small kudos button beside Auto /daily sends
-`/like SnakeAxe` when eligible on Newwind. Hover over the button for the
-command and cooldown. If the server gives no readable cooldown, the mod pauses
+Under **M > Dailies**, **Auto /daily** and **Auto /vote auto** are independent
+and off by default. `/vote auto` claims every vote at once every 24 hours; it
+only works for players with the max rank, and does nothing otherwise. If the server gives no readable cooldown, the mod pauses
 that command until you choose **Retry paused cooldowns**.
 
 **Auto Welcome Back** sends a customizable public greeting. Set the delay,

@@ -6,12 +6,16 @@ import newwindutils.client.dungeons.StatsData;
 public final class RegressionChecks {
     public static void main(String[] args) throws Exception {
         String server = "play.newwindserver.com:25565";
-        assert !DailyCooldown.shouldRun("like", server, "", true, false);
-        assert DailyCooldown.shouldRun("like", server, "", false, true);
-        assert !DailyCooldown.shouldRun("like", "newwind.com.example.org", "", true, true);
+        assert !DailyCooldown.shouldRun("vote", server, "", true, false);
+        assert DailyCooldown.shouldRun("vote", server, "", false, true);
+        assert !DailyCooldown.shouldRun("vote", "newwind.com.example.org", "", true, true);
+        assert !DailyCooldown.shouldRun("like", server, "", true, true);
+        assert DailyCooldown.serverCommand("vote").equals("vote auto");
         assert !DailyCooldown.shouldRun("daily", server, "", false, true);
         assert DailyCooldown.shouldRun("daily", server, "", true, false);
-        assert DailyCooldown.remaining("like", "Like on cooldown 2h 3m") == 7380;
+        assert DailyCooldown.remaining("vote", "Vote on cooldown 2h 3m") == 7380;
+        assert DailyCooldown.remaining("vote", "Vote auto is on cooldown 23h 59m 1s") == 86341;
+        assert DailyCooldown.remaining("daily", "Vote on cooldown 2h") == -1;
 
         var reminder = new AuctionReminderLogic.Entry("id", server, "item", "seller", 60000, 1);
         reminder.alerted = true;
