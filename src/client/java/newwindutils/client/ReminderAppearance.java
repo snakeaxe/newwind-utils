@@ -27,8 +27,9 @@ public final class ReminderAppearance {
         return (float)Math.max(0.01,Math.min(desired,Math.min(Math.max(1,availableWidth)/(double)Math.max(1,textWidth+14),Math.max(1,availableHeight)/(double)Math.max(1,textHeight+7))));
     }
     public static int fadedColor(int rgb,double alpha){return ((int)(Math.max(0,Math.min(1,alpha))*255)<<24)|(rgb&0xFFFFFF);}
-    public static void draw(GuiGraphicsExtractor g,Font font,NewwindUtilsConfig c,List<String> messages,float center,float top,int availableWidth,int availableHeight,double alpha){
-        if(messages.isEmpty() || alpha<=0.03)return;
+    /** Returns {x,y,w,h} of the drawn box on screen, or null when nothing was drawn. */
+    public static float[] draw(GuiGraphicsExtractor g,Font font,NewwindUtilsConfig c,List<String> messages,float center,float top,int availableWidth,int availableHeight,double alpha){
+        if(messages.isEmpty() || alpha<=0.03)return null;
         List<Component> lines=new ArrayList<>();
         // Keep simultaneous reminders compact; measure the selected font/style, not default glyphs.
         for(String value:messages.subList(0,Math.min(2,messages.size()))){
@@ -43,5 +44,6 @@ public final class ReminderAppearance {
         int color=fadedColor(c.bindReminderColor,alpha);
         for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),-font.width(lines.get(i))/2,i*12,color,c.bindReminderShadow);
         pose.popMatrix();
+        return new float[]{center+(-w/2F-7)*scale,top-5*scale,(w+14)*scale,(h+7)*scale};
     }
 }

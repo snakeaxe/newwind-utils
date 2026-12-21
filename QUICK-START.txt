@@ -1,8 +1,8 @@
-NEWWIND UTILS 1.7.5
+NEWWIND UTILS 1.8.0
 
 Close Minecraft. In Prism, open your instance's mods folder, remove the previous
-Newwind Utils JAR and put newwindutils-1.7.5.jar in its place. Keep your config.
-Requires Minecraft 26.4.1, Java 25, Fabric Loader 0.20.1+ and matching Fabric API.
+Newwind Utils JAR and put newwindutils-1.8.0-mc26.4.jar in its place. Keep your config.
+Requires Minecraft 26.4 or 26.4.1, Java 25, Fabric Loader 0.20.0+ and matching Fabric API.
 
 Open M > Wardrobe > Loadout. Click an icon to choose an item or empty that slot.
 Right-click it to cycle upgrades, including no upgrade. A corner badge shows
@@ -23,10 +23,18 @@ The 2026-12-15 wiki snapshot covers 504 items, 439 upgrade and rune tier
 recipes and 424 documented key links. The refresh fixed 20 invalid item IDs.
 Wiki source https://wiki.newwindserver.com/gods
 
-Press M to open Features, B for item search or U for HUD settings.
-Under Dailies, the small Give daily kudos button beside Auto /daily enables
-/like SnakeAxe on Newwind. Both options start off. Hover over the kudos
-button for the command and cooldown. Use Retry paused cooldowns if needed.
+Press M for the NWutils mods menu, B for the wiki or U for the HUD editor.
+In the HUD editor, drag a HUD to move it, scroll to resize it and right-click
+for its settings. The NWutils button in the middle opens the mods menu.
+
+In the wiki, pick an item and press Costs. Hold your own copy first and the
+cost planner starts from its Sharpness, Unbreaking and upgrade. Use the -/+
+buttons or MAX to set targets, and untick a row to leave it out of the total.
+
+The Troll tab (Auto /like, Auto /dislike, Auto GG) starts off.
+Under Dailies, the small button beside Auto /daily enables Auto /vote auto,
+which claims every vote once a day (max rank only). Both options start off.
+Use Retry paused cooldowns if needed.
 
 To use integrated Dungeon Stats, remove the standalone Dungeon Stats JAR.
 Keep config/dungeonstats and enable the feature from M > Dungeon Stats.

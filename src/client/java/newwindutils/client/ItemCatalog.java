@@ -26,6 +26,8 @@ public final class ItemCatalog {
     private static final List<Entry> entries;
     private static final Map<String,String> names=new HashMap<>();
     private static final Map<String,Entry> ids=new HashMap<>();
+    private static final Map<String,String> materialNames=new HashMap<>();
+    private static final Map<String,List<String>> effectKeys=new HashMap<>(),upgradeKeys=new HashMap<>();
     public static final String retrieved;
     public static final String error;
     static {
@@ -37,7 +39,12 @@ public final class ItemCatalog {
                     .sorted(Comparator.comparing(Entry::name,String.CASE_INSENSITIVE_ORDER)).toList();date=data.retrieved;
         }catch(Exception e){problem=e.getMessage();}
         entries=List.copyOf(loaded);retrieved=date;error=problem;
-        for(Entry entry:entries){names.put(entry.id(),normalize(entry.name()));ids.put(entry.id(),entry);}
+        for(Entry entry:entries){
+            names.put(entry.id(),normalize(entry.name()));ids.put(entry.id(),entry);
+            if(entry.materialId()!=null && entry.material()!=null)materialNames.putIfAbsent(entry.materialId(),entry.material());
+            effectKeys.put(entry.id(),entry.effects().stream().map(ItemCatalog::normalize).filter(e->e.length()>=8).distinct().toList());
+            upgradeKeys.put(entry.id(),entry.upgrades().stream().map(u->normalize(u.name())).filter(u->u.length()>=8).distinct().toList());
+        }
     }
     private ItemCatalog(){}
     public static List<Entry> all(){return entries;}
@@ -98,18 +105,56 @@ public final class ItemCatalog {
     static Entry find(ItemStack stack,List<CatalogIdentity> identities){
         if(stack.isEmpty())return null;
         String material=BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        var original=stack.get(DataComponents.ITEM_NAME);
-        Entry entry=original==null?null:match(material,original.getString());
-        if(entry!=null)return entry;
+        // A server cooldown group (nw:<id>) is the item's real identity: trust it over any text.
         var cooldown=stack.get(DataComponents.USE_COOLDOWN);
         if(cooldown!=null && cooldown.cooldownGroup().isPresent()){
             var id=cooldown.cooldownGroup().get();Entry byGroup=ids.get(id.getPath());
             if(id.getNamespace().equals("nw") && byGroup!=null && byGroup.materialId().equals(material))return byGroup;
         }
-        entry=CatalogIdentity.resolve(stack,identities);if(entry!=null)return entry;
-        entry=match(material,stack.getHoverName().getString());if(entry!=null)return entry;
-        var lore=stack.get(DataComponents.LORE);
-        return lore==null?null:matchLore(material,lore.lines().stream().map(line->line.getString()).toList());
+        Entry entry=CatalogIdentity.resolve(stack,identities);if(entry!=null)return entry;
+        var original=stack.get(DataComponents.ITEM_NAME);var lore=stack.get(DataComponents.LORE);
+        return identify(material,original==null?"":original.getString(),stack.getHoverName().getString(),
+                lore==null?List.of():lore.lines().stream().map(line->line.getString()).toList());
+    }
+    private static final int EFFECT_FULL=100,EFFECT_PART=30,UPGRADE=15,NAME_EXACT=60,NAME_PART=40,SAME_MATERIAL=5,MIN_SCORE=30;
+    /**
+     * Weighs every clue at once instead of taking the first name hit. Lore mechanics (which survive renames)
+     * outrank names, the vanilla material name ("Diamond Sword") never counts as evidence, and the generic
+     * vanilla entry is only a last resort for items with no mechanic lore. Ties return null rather than guess.
+     */
+    static Entry identify(String material,String itemName,String hoverName,List<String> lore){
+        String vanilla=normalize(materialNames.getOrDefault(material,""));
+        String original=normalize(itemName),shown=normalize(hoverName);
+        if(original.equals(vanilla))original="";
+        if(shown.equals(vanilla))shown="";
+        StringBuilder joined=new StringBuilder();boolean mechanics=false;
+        for(String line:lore){joined.append(normalize(line)).append('|');if(line.strip().startsWith("-") && line.strip().length()>5)mechanics=true;}
+        String loreText=joined.toString();
+        Entry best=null,generic=null;int bestScore=0;boolean tie=false;
+        for(Entry entry:entries){
+            boolean sameMaterial=entry.materialId().equals(material);
+            String name=names.get(entry.id());
+            if(sameMaterial && !name.isEmpty() && name.equals(vanilla)){generic=entry;continue;}
+            int score=0;
+            List<String> effects=effectKeys.get(entry.id());
+            if(sameMaterial && !effects.isEmpty()){
+                int hit=0;for(String effect:effects)if(loreText.contains(effect))hit++;
+                score+=hit==effects.size()?EFFECT_FULL+10*hit:EFFECT_PART*hit;
+            }
+            if(sameMaterial)for(String upgrade:upgradeKeys.get(entry.id()))if(loreText.contains(upgrade))score+=UPGRADE;
+            score+=Math.max(nameScore(name,original,sameMaterial),nameScore(name,shown,sameMaterial));
+            if(score==0)continue;
+            if(sameMaterial)score+=SAME_MATERIAL;
+            if(score>bestScore){best=entry;bestScore=score;tie=false;}
+            else if(score==bestScore && best!=null && !names.get(best.id()).equals(name))tie=true;
+        }
+        if(best!=null && bestScore>=MIN_SCORE)return tie?null:best;
+        return generic!=null && !mechanics && original.isEmpty() && shown.isEmpty()?generic:null;
+    }
+    private static int nameScore(String candidate,String name,boolean sameMaterial){
+        if(candidate.isEmpty() || name.isEmpty() || !name.contains(candidate))return 0;
+        if(name.equals(candidate))return NAME_EXACT;
+        return sameMaterial?NAME_PART+Math.min(candidate.length(),19):0;
     }
     public static Entry matchLore(String material,List<String> lines){
         Set<String> normalized=new HashSet<>();for(String line:lines)normalized.add(normalize(line));

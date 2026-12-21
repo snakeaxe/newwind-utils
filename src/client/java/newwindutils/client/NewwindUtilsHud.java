@@ -22,6 +22,9 @@ public class NewwindUtilsHud {
     private static final Identifier NEWWINDSERVER_SKIN =
             Identifier.fromNamespaceAndPath("newwindutils", "textures/gui/newwindserver_skin.png");
 
+    /** Opponent binds are shown above nametags only, not as screen cards. */
+    static final boolean SCREEN_CARDS = false;
+
     public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null) {
@@ -30,7 +33,7 @@ public class NewwindUtilsHud {
 
         if (HudPreview.isEditing(client.gui.screen())) return;
         NewwindUtilsConfig config = NewwindUtilsConfigManager.get();
-        if (!config.targetHudMode.showsScreen()) return;
+        if (!SCREEN_CARDS || !config.targetHudEnabled || !config.targetHudMode.showsScreen()) return;
         long currentGameTime = client.level.getGameTime();
         float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
 

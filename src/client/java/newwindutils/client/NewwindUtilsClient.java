@@ -61,6 +61,9 @@ public class NewwindUtilsClient implements ClientModInitializer {
         ChatMessageObservers.register();
         ReadableJoins.register();
         AutoWelcome.register();
+        TrollFeatures.register();
+        TrollVotes.register();
+
         Dailies.register();
         AuctionReminders.register();
         TurkeyAlerts.register();
@@ -192,10 +195,10 @@ public class NewwindUtilsClient implements ClientModInitializer {
             BindReminders.tick(client);
 
             while (openConfigKey.consumeClick()) {
-                client.gui.setScreen(new NewwindUtilsConfigScreen(client.gui.screen()));
+                client.gui.setScreen(new HudLayoutScreen(client.gui.screen()));
             }
 
-            while (featureMenuKey.consumeClick()) client.gui.setScreen(new FeatureMenuScreen(client.gui.screen()));
+            while (featureMenuKey.consumeClick()) client.gui.setScreen(new ModMenuScreen(client.gui.screen()));
             while (itemBrowserKey.consumeClick()) client.gui.setScreen(new ItemBrowserScreen(client.gui.screen()));
 
             Iterator<PendingHit> iterator = pendingHits.iterator();

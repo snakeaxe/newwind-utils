@@ -78,7 +78,7 @@ public class WardrobeScreen extends MenuScreen {
         save();rebuild();
     }
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
-        if(event.button()==1){
+        if(event.isRightMouse()){
             for(var s:slots.entrySet())if(s.getValue().isMouseOver(event.x(),event.y())){
                 cycle(s.getKey());return true;
             }
