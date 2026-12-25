@@ -22,8 +22,8 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
     enum Category { ALL("All mods"), HUD("HUD"), PVP("PvP"), NEWWIND("Newwind"), TOOLS("Tools"), TROLL("Troll");
         final String label; Category(String label){this.label=label;} }
     enum Page { GRID(""), TARGET("Nametag timers"), SELF("Self HUD"), EFFECTS("Enemy effects"), REMINDERS("Bind reminders"),
-        DUNGEONS("Dungeon stats"), DAILIES("Dailies"), WELCOME("Auto welcome"), TURKEY("Turkey-Chan"), AUCTIONS("Auction alerts"),
-        LIKE("Auto /like"), DISLIKE("Auto /dislike"), GG("Auto GG");
+        DUNGEONS("Dungeon stats"), DAILIES("Dailies"), JOINS("Readable joins"), TURKEY("Turkey-Chan"), AUCTIONS("Auction alerts"), NIGHT("Night alerts"), AREA("Area radius"),
+        LIKE("Auto /like"), DISLIKE("Auto /dislike");
         final String label; Page(String label){this.label=label;} }
 
     record Mod(String id,String name,String icon,Set<Category> categories,BooleanSupplier state,Runnable toggle,Consumer<ModMenuScreen> open){
@@ -43,7 +43,10 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
     private int wx,wy,ww,wh,sideW,mx,mw;
     private final HudPreview.State preview=new HudPreview.State();
     private List<Row> rows=List.of();
-    private SliderRow dragging;
+    private DragRow dragging;
+    /** Which color picker is unfolded, and the hue/saturation it last used (a grey color can't store its hue). */
+    private String openPicker="";
+    private final Map<String,float[]> pickerHsv=new HashMap<>();
     private final Map<String,ItemStack> icons=new HashMap<>();
     private final List<EditBox> rowBoxes=new ArrayList<>();
 
@@ -53,8 +56,8 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
     /** Opens a mod's settings page directly by tile id; Back returns to {@code parent}. */
     public static ModMenuScreen page(Screen parent,String id){
         Page p=switch(id){case "target"->Page.TARGET;case "self"->Page.SELF;case "effects"->Page.EFFECTS;case "reminders"->Page.REMINDERS;
-            case "dungeons"->Page.DUNGEONS;case "dailies"->Page.DAILIES;case "welcome"->Page.WELCOME;case "turkey"->Page.TURKEY;
-            case "like"->Page.LIKE;case "dislike"->Page.DISLIKE;case "gg"->Page.GG;default->Page.AUCTIONS;};
+            case "dungeons"->Page.DUNGEONS;case "dailies"->Page.DAILIES;case "joins"->Page.JOINS;case "turkey"->Page.TURKEY;case "night"->Page.NIGHT;case "area"->Page.AREA;
+            case "like"->Page.LIKE;case "dislike"->Page.DISLIKE;default->Page.AUCTIONS;};
         return new ModMenuScreen(parent,p,true);
     }
     private ModMenuScreen(Screen parent,Page page,boolean directSettings){
@@ -73,21 +76,22 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
             new Mod("dungeons","Dungeon stats","minecraft:chest",EnumSet.of(Category.HUD,Category.NEWWIND),()->DungeonStatsClient.config().enabled,
                     ()->{DungeonStatsClient.config().enabled=!DungeonStatsClient.config().enabled;DungeonStatsClient.saveConfig();},s->s.openPage(Page.DUNGEONS)),
             new Mod("dailies","Dailies","minecraft:clock",EnumSet.of(Category.NEWWIND),()->c.autoDaily,()->{c.autoDaily=!c.autoDaily;c.dailiesServer=Dailies.server();},s->s.openPage(Page.DAILIES)),
-            new Mod("welcome","Auto welcome","minecraft:oak_sign",EnumSet.of(Category.NEWWIND),()->c.autoWelcomeEnabled,
-                    ()->{c.autoWelcomeEnabled=!c.autoWelcomeEnabled;AutoWelcome.clear();},s->s.openPage(Page.WELCOME)),
+            new Mod("joins","Readable joins","minecraft:oak_sign",EnumSet.of(Category.NEWWIND),()->c.readableObscuraJoins,
+                    ()->c.readableObscuraJoins=!c.readableObscuraJoins,s->s.openPage(Page.JOINS)),
             new Mod("turkey","Turkey-Chan","minecraft:feather",EnumSet.of(Category.NEWWIND),()->c.turkeyAlerts,
                     ()->{c.turkeyAlerts=!c.turkeyAlerts;if(!c.turkeyAlerts)TurkeyAlerts.clear();},s->s.openPage(Page.TURKEY)),
             new Mod("auctions","Auction alerts","minecraft:gold_ingot",EnumSet.of(Category.HUD,Category.NEWWIND),()->c.auctionRemindersEnabled,()->c.auctionRemindersEnabled=!c.auctionRemindersEnabled,s->s.openPage(Page.AUCTIONS)),
+            new Mod("night","Night alerts","minecraft:daylight_detector",EnumSet.of(Category.HUD,Category.NEWWIND),()->c.nightAlertsEnabled,()->c.nightAlertsEnabled=!c.nightAlertsEnabled,s->s.openPage(Page.NIGHT)),
+            new Mod("area","Area radius","minecraft:target",EnumSet.of(Category.PVP,Category.NEWWIND),()->c.areaEnabled,()->c.areaEnabled=!c.areaEnabled,s->s.openPage(Page.AREA)),
             new Mod("items","Item search","minecraft:enchanted_book",EnumSet.of(Category.TOOLS),null,null,s->s.minecraft.gui.setScreen(new ItemBrowserScreen(s))),
             new Mod("wardrobe","Wardrobe","minecraft:armor_stand",EnumSet.of(Category.TOOLS),null,null,s->s.minecraft.gui.setScreen(new WardrobeScreen(s))),
             new Mod("keys","Key drops","minecraft:tripwire_hook",EnumSet.of(Category.TOOLS),null,null,ItemBrowserScreen::openKeys),
             new Mod("like","Auto /like","minecraft:emerald",EnumSet.of(Category.TROLL),()->c.trollLikeEnabled,()->c.trollLikeEnabled=!c.trollLikeEnabled,s->s.openPage(Page.LIKE)),
-            new Mod("dislike","Auto /dislike","minecraft:rotten_flesh",EnumSet.of(Category.TROLL),()->c.trollDislikeEnabled,()->c.trollDislikeEnabled=!c.trollDislikeEnabled,s->s.openPage(Page.DISLIKE)),
-            new Mod("gg","Auto GG","minecraft:totem_of_undying",EnumSet.of(Category.TROLL),()->c.trollGgEnabled,()->c.trollGgEnabled=!c.trollGgEnabled,s->s.openPage(Page.GG))
+            new Mod("dislike","Auto /dislike","minecraft:rotten_flesh",EnumSet.of(Category.TROLL),()->c.trollDislikeEnabled,()->c.trollDislikeEnabled=!c.trollDislikeEnabled,s->s.openPage(Page.DISLIKE))
         );
     }
 
-    private void openPage(Page next){page=next;scroll=0;rebuild();}
+    private void openPage(Page next){page=next;openPicker="";scroll=0;rebuild();}
     private void rebuild(){clearWidgets();init();}
 
     @Override protected void init(){
@@ -210,12 +214,13 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
             case REMINDERS->reminderRows();
             case DUNGEONS->dungeonRows();
             case DAILIES->dailyRows();
-            case WELCOME->welcomeRows();
+            case JOINS->joinRows();
             case TURKEY->turkeyRows();
             case AUCTIONS->auctionRows();
+            case NIGHT->nightRows();
+            case AREA->areaRows();
             case LIKE->likeRows();
             case DISLIKE->dislikeRows();
-            case GG->ggRows();
         };
     }
     private List<Row> hudRows(boolean self){
@@ -237,13 +242,15 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
                     i->c.selfHudStyle=NewwindUtilsConfig.SelfHudStyle.values()[i]));
             list.add(new SliderRow("Size",0.5,3,0.05,()->c.selfHudScale,v->c.selfHudScale=(float)v,ModMenuScreen::percent));
             if(!bars)list.add(new ColorRow("Color",swatches,presetIndex,setPreset));
+            if(!showPreview())list.add(new PreviewRow("Bind: 8.5s",()->c.colors("self").text(bars?0xFFFFFFFF:c.colorPreset.textColor()),()->c.colors("self").background(bars?0:c.colorPreset.backgroundColor())));
+            colorRows(list,"self","",bars?0xFFFFFFFF:c.colorPreset.textColor(),bars?0:c.colorPreset.backgroundColor());
             list.add(new ChipRow("Show",kindNames,kindOn,kindToggle));
             list.add(new SwitchRow("Server cooldowns",()->c.showServerCooldowns,()->c.showServerCooldowns=!c.showServerCooldowns));
             if(bars)list.add(new InfoRow("Position","Drag it in Edit layout",()->""));
             list.add(new LinksRow(bars?new String[]{"Reset to default"}:new String[]{"More options ›","Reset to default"},bars
-                    ?new Runnable[]{()->{c.selfBarsX=-1;c.selfBarsY=-1;c.selfHudScale=1F;c.showSelfHud=true;changed();}}
+                    ?new Runnable[]{()->{c.selfBarsX=-1;c.selfBarsY=-1;c.selfHudScale=1F;c.showSelfHud=true;c.hudColors.remove("self");changed();}}
                     :new Runnable[]{()->NewwindUtilsConfigScreen.openSelf(this),
-                    ()->{NewwindUtilsConfigScreen.resetAppearance(c,true);c.selfHudScale=1F;changed();}}));
+                    ()->{NewwindUtilsConfigScreen.resetAppearance(c,true);c.selfHudScale=1F;c.hudColors.remove("self");changed();}}));
             return list;
         }
         // Enemy binds: shown above nametags only in this build.
@@ -258,9 +265,17 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
         list.add(new SliderRow("Size",0.5,3,0.05,()->c.nametagScale,v->c.nametagScale=(float)v,ModMenuScreen::percent));
         list.add(new SliderRow("Height",0.05,3,0.05,()->c.nametagHeight,v->c.nametagHeight=v,v->String.format(Locale.US,"%.2f",v)));
         list.add(new SwitchRow("Color by time left",()->c.nametagTimeColors,()->c.nametagTimeColors=!c.nametagTimeColors));
-        if(!c.nametagTimeColors)list.add(new ColorRow("Color",Arrays.stream(tagColors).mapToInt(k->k.rgb(c)).toArray(),
-                ()->Arrays.asList(tagColors).indexOf(c.nametagColor),i->c.nametagColor=tagColors[i]));
-        list.add(new SwitchRow("Background",()->c.nametagBackground,()->c.nametagBackground=!c.nametagBackground));
+        if(!showPreview())list.add(new PreviewRow("Bind: 8.5s",()->c.nametagTextOpacity<<24|(c.nametagTimeColors?NametagHud.timeColor(1):c.nametagColor.rgb(c)),
+                ()->c.nametagBackground?c.nametagBackgroundOpacity<<24|c.nametagBackgroundColor:0));
+        if(!c.nametagTimeColors){
+            list.add(new ColorRow("Color",Arrays.stream(tagColors).mapToInt(k->k.rgb(c)).toArray(),
+                    ()->Arrays.asList(tagColors).indexOf(c.nametagColor),i->c.nametagColor=tagColors[i]));
+            list.add(new PickerRow("Text color",()->c.nametagColor.rgb(c),
+                    v->{c.nametagColor=NewwindUtilsConfig.NametagColor.CUSTOM;c.nametagColorR=v>>16&255;c.nametagColorG=v>>8&255;c.nametagColorB=v&255;},()->c.nametagColor=NewwindUtilsConfig.NametagColor.WHITE));
+        }
+        list.add(opacity("Text opacity",()->c.nametagTextOpacity,v->c.nametagTextOpacity=v));
+        list.add(new PickerRow("Background color",()->c.nametagBackgroundColor,v->{c.nametagBackgroundColor=v;c.nametagBackground=true;if(c.nametagBackgroundOpacity==0)c.nametagBackgroundOpacity=128;},()->c.nametagBackgroundColor=0));
+        list.add(opacity("Background opacity",()->c.nametagBackground?c.nametagBackgroundOpacity:0,v->{c.nametagBackgroundOpacity=v;c.nametagBackground=v>0;}));
         list.add(new ChipRow("Show",kindNames,kindOn,kindToggle));
         list.add(new SliderRow("Players shown",1,8,1,()->c.maxTargetsShown,v->c.maxTargetsShown=(int)Math.round(v),v->Long.toString(Math.round(v))));
         list.add(new LinksRow(new String[]{"Reset to default"},new Runnable[]{()->{resetNametag(c);changed();}}));
@@ -269,7 +284,7 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
     private static void resetNametag(NewwindUtilsConfig c){
         var d=new NewwindUtilsConfig();
         c.targetHudEnabled=true;c.nametagContent=d.nametagContent;c.nametagLayout=d.nametagLayout;c.nametagScale=d.nametagScale;c.nametagHeight=d.nametagHeight;
-        c.nametagTimeColors=d.nametagTimeColors;c.nametagColor=d.nametagColor;c.nametagBackground=d.nametagBackground;c.maxTargetsShown=d.maxTargetsShown;
+        c.nametagTimeColors=d.nametagTimeColors;c.nametagColor=d.nametagColor;c.nametagBackground=d.nametagBackground;c.nametagBackgroundOpacity=d.nametagBackgroundOpacity;c.nametagBackgroundColor=d.nametagBackgroundColor;c.nametagTextOpacity=d.nametagTextOpacity;c.maxTargetsShown=d.maxTargetsShown;
         c.hiddenTargetEffects.clear();
     }
     // ---------------------------------------------------------------- other mods' pages
@@ -294,8 +309,13 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
         list.add(new SliderRow("Warn before end",0,5,0.1,()->c.bindReminderLeadSeconds,v->c.bindReminderLeadSeconds=v,v->String.format(Locale.US,"%.1fs",v)));
         list.add(new SliderRow("Popup time",0.4,2,0.1,()->c.bindReminderPopupSeconds,v->c.bindReminderPopupSeconds=v,v->String.format(Locale.US,"%.1fs",v)));
         list.add(new SliderRow("Size",0.5,3,0.05,()->c.bindReminderScale,v->c.bindReminderScale=v,ModMenuScreen::percent));
+        list.add(new PreviewRow("Bind ExamplePlayer",()->c.bindReminderTextOpacity<<24|c.bindReminderColor,()->c.bindReminderBackgroundOpacity<<24|c.bindReminderBackgroundColor));
+        list.add(new PickerRow("Text color",()->c.bindReminderColor,v->c.bindReminderColor=v,()->c.bindReminderColor=0xFFF1C9));
+        list.add(opacity("Text opacity",()->c.bindReminderTextOpacity,v->c.bindReminderTextOpacity=v));
+        list.add(new PickerRow("Background color",()->c.bindReminderBackgroundColor,v->{c.bindReminderBackgroundColor=v;if(c.bindReminderBackgroundOpacity==0)c.bindReminderBackgroundOpacity=128;},()->c.bindReminderBackgroundColor=0x08111C));
+        list.add(opacity("Background opacity",()->c.bindReminderBackgroundOpacity,v->c.bindReminderBackgroundOpacity=v));
         list.add(new ActionRow("Test popup","Test",BindReminders::preview));
-        list.add(new ActionRow("Font, color & background","Open",()->minecraft.gui.setScreen(new ReminderAppearanceScreen(this))));
+        list.add(new ActionRow("Font & style","Open",()->minecraft.gui.setScreen(new ReminderAppearanceScreen(this))));
         list.add(new ActionRow("Messages & status effects","Open",()->BindReminderSettings.open(this)));
         return list;
     }
@@ -316,11 +336,39 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
             new SwitchRow("Hide server sidebar",()->d.hideSidebar,()->{d.hideSidebar=!d.hideSidebar;DungeonStatsClient.saveConfig();}),
             new SliderRow("Size",newwindutils.client.dungeons.ModConfig.MIN_SCALE,newwindutils.client.dungeons.ModConfig.MAX_SCALE,0.05,
                     d::clampedScale,v->{d.hudScale=(float)v;DungeonStatsClient.saveConfig();},ModMenuScreen::percent),
-            new ActionRow("Background","Open",()->DungeonBackgroundSettings.open(this)),
+            new PreviewRow("Chests looted: 34",()->HudColors.tint(0xFFFFFFFF,d.hudTextColor,d.hudTextOpacity),d::hudBackgroundColor),
+            new PickerRow("Text color",()->d.hudTextColor<0?0xFFFFFF:d.hudTextColor,v->{d.hudTextColor=v;DungeonStatsClient.saveConfig();},()->{d.hudTextColor=-1;DungeonStatsClient.saveConfig();}),
+            opacity("Text opacity",()->d.hudTextOpacity,v->{d.hudTextOpacity=v;DungeonStatsClient.saveConfig();}),
+            new PickerRow("Background color",()->d.hudBackgroundRed<<16|d.hudBackgroundGreen<<8|d.hudBackgroundBlue,v->dungeonBackground(v,true),()->dungeonBackground(0,false)),
+            opacity("Background opacity",()->d.hudBackgroundEnabled?d.hudBackgroundOpacity:0,v->{d.hudBackgroundOpacity=v;d.hudBackgroundEnabled=v>0;DungeonStatsClient.saveConfig();}),
             new ActionRow("Reset all dungeon data","Reset",()->minecraft.gui.setScreen(new ConfirmScreen(ok->{
                     if(ok)DungeonStatsClient.resetAllData();minecraft.gui.setScreen(this);},
                     Component.literal("Reset all Dungeon Stats data?"),
                     Component.literal("This deletes every saved run, total, chest count and leaderboard. It can't be undone.")))));
+    }
+    private static void dungeonBackground(int rgb,boolean show){
+        var d=DungeonStatsClient.config();
+        d.hudBackgroundRed=rgb>>16&255;d.hudBackgroundGreen=rgb>>8&255;d.hudBackgroundBlue=rgb&255;
+        if(show){d.hudBackgroundEnabled=true;if(d.hudBackgroundOpacity<=0)d.hudBackgroundOpacity=128;}
+        DungeonStatsClient.saveConfig();
+    }
+    /** Text and background color plus opacity for a HUD in {@link NewwindUtilsConfig#hudColors}. */
+    private void colorRows(List<Row> list,String hud,String prefix,int textDefault,int backDefault){
+        var c=NewwindUtilsConfigManager.get();
+        String text=prefix.isEmpty()?"Text":prefix+" text",back=prefix.isEmpty()?"Background":prefix+" background";
+        list.add(new PickerRow(text+" color",()->c.colors(hud).text(textDefault)&0xFFFFFF,v->c.colors(hud).text=v,()->c.colors(hud).text=-1));
+        list.add(opacity(text+" opacity",()->c.colors(hud).text(0xFF000000)>>>24,v->c.colors(hud).textOpacity=v));
+        list.add(new PickerRow(back+" color",()->c.colors(hud).background(backDefault)&0xFFFFFF,v->{var h=c.colors(hud);h.background=v;
+                if(h.background(backDefault)>>>24==0)h.backgroundOpacity=128;},()->c.colors(hud).background=-1)); // an invisible background would look broken
+        list.add(opacity(back+" opacity",()->c.colors(hud).background(backDefault)>>>24,v->c.colors(hud).backgroundOpacity=v));
+    }
+    private void colorSection(List<Row> list,String hud,String prefix,String sample,int textDefault,int backDefault){
+        var c=NewwindUtilsConfigManager.get();
+        list.add(new PreviewRow(sample,()->c.colors(hud).text(textDefault),()->c.colors(hud).background(backDefault)));
+        colorRows(list,hud,prefix,textDefault,backDefault);
+    }
+    private SliderRow opacity(String label,IntSupplier get,IntConsumer set){
+        return new SliderRow(label,0,1,0.01,()->get.getAsInt()/255.0,v->set.accept((int)Math.round(v*255)),ModMenuScreen::percent);
     }
     private List<Row> dailyRows(){
         var c=NewwindUtilsConfigManager.get();
@@ -331,29 +379,18 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
             new InfoRow("Vote","Every 24h, needs max rank",()->Dailies.status("vote")),
             new ActionRow("Retry paused cooldowns","Retry",Dailies::retryPaused));
     }
-    private List<Row> welcomeRows(){
+    private List<Row> joinRows(){
         var c=NewwindUtilsConfigManager.get();
-        List<Row> list=new ArrayList<>();
-        list.add(new SwitchRow("Enabled",()->c.autoWelcomeEnabled,()->{c.autoWelcomeEnabled=!c.autoWelcomeEnabled;AutoWelcome.clear();}));
-        list.add(new TextRow("Message","needs {player}",240,()->c.autoWelcomeMessage==null?"WB {player}":c.autoWelcomeMessage,
-                WelcomeQueue::valid,v->{c.autoWelcomeMessage=v.trim();AutoWelcome.clear();}));
-        list.add(new InfoRow("Preview","",()->WelcomeQueue.render(c.autoWelcomeMessage==null?"":c.autoWelcomeMessage,"ExamplePlayer")));
-        list.add(new SliderRow("Delay after join",0,WelcomeQueue.MAX_JOIN_DELAY_SECONDS,1,()->c.welcomeJoinDelaySeconds,v->c.welcomeJoinDelaySeconds=(int)Math.round(v),v->Math.round(v)+"s"));
-        list.add(new SliderRow("Between welcomes",1,WelcomeQueue.MAX_COOLDOWN_SECONDS,1,()->c.welcomeCooldownSeconds,v->c.welcomeCooldownSeconds=(int)Math.round(v),v->Math.round(v)+"s"));
-        list.add(new SegRow("Who to welcome",new String[]{"Everyone","Whitelist"},()->c.welcomeWhitelistOnly?1:0,i->{c.welcomeWhitelistOnly=i==1;AutoWelcome.clear();}));
-        if(c.welcomeWhitelistOnly)list.add(new TextRow("Whitelist","names, comma separated",2048,()->c.welcomeWhitelist==null?"":c.welcomeWhitelist,
-                WelcomeNames::valid,v->{c.welcomeWhitelist=v;AutoWelcome.clear();}));
-        list.add(new TextRow("Never welcome","names, comma separated",2048,()->c.welcomeBlacklist==null?"":c.welcomeBlacklist,
-                WelcomeNames::valid,v->{c.welcomeBlacklist=v;AutoWelcome.clear();}));
-        list.add(new SwitchRow("Readable Obscura joins & leaves",()->c.readableObscuraJoins,()->c.readableObscuraJoins=!c.readableObscuraJoins));
-        return list;
+        return List.of(new SwitchRow("Readable Obscura joins & leaves",()->c.readableObscuraJoins,()->c.readableObscuraJoins=!c.readableObscuraJoins));
     }
     private List<Row> turkeyRows(){
         var c=NewwindUtilsConfigManager.get();
-        return List.of(
+        List<Row> list=new ArrayList<>(List.of(
             new SwitchRow("Spawn alerts",()->c.turkeyAlerts,()->{c.turkeyAlerts=!c.turkeyAlerts;if(!c.turkeyAlerts)TurkeyAlerts.clear();}),
             new SwitchRow("Waypoint",()->c.turkeyWaypoint,()->c.turkeyWaypoint=!c.turkeyWaypoint),
-            new ActionRow("Clear current waypoint","Clear",TurkeyAlerts::clear));
+            new ActionRow("Clear current waypoint","Clear",TurkeyAlerts::clear)));
+        colorSection(list,"turkey","","Turkey-Chan: 120 64 -80",0xFFFFC45C,0);
+        return list;
     }
     private List<Row> auctionRows(){
         var c=NewwindUtilsConfigManager.get();
@@ -364,6 +401,8 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
         list.add(new SwitchRow("Popup",()->c.auctionShowPopup,()->c.auctionShowPopup=!c.auctionShowPopup));
         list.add(new SliderRow("Countdown size",0.5,3,0.05,()->c.auctionScale,v->c.auctionScale=v,ModMenuScreen::percent));
         list.add(new SliderRow("Popup size",0.5,3,0.05,()->c.auctionPopupScale,v->c.auctionPopupScale=v,ModMenuScreen::percent));
+        colorSection(list,"auction","Countdown","Example auction — 4:12",0xFFFFFFFF,AuctionReminders.BACKGROUND);
+        colorSection(list,"auctionPopup","Popup","Check AH: Example auction",0xFFFFCE70,AuctionReminders.BACKGROUND);
         list.add(new InfoRow("Set a reminder","Open an AH auction, press Set reminder",()->""));
         for(var e:List.copyOf(c.auctionReminders))
             list.add(new ActionRow(e.name,"Cancel",()->{c.auctionReminders.remove(e);changed();}){
@@ -371,40 +410,67 @@ public class ModMenuScreen extends Screen implements HudPreview.Editing {
         return list;
     }
 
+    private List<Row> nightRows(){
+        var c=NewwindUtilsConfigManager.get();
+        List<Row> list=new ArrayList<>();
+        list.add(new SwitchRow("Enabled",()->c.nightAlertsEnabled,()->c.nightAlertsEnabled=!c.nightAlertsEnabled));
+        var worlds=NightAlerts.worlds();
+        if(worlds.isEmpty())list.add(new InfoRow("No worlds yet","Join a world with a day/night cycle to track it",()->""));
+        for(String key:worlds)list.add(new ActionRow(NightAlerts.name(key),NightAlerts.watched(key)?"Alerts on":"Alerts off",()->{NightAlerts.toggle(key);changed();}){
+            @Override String value(){return NightAlerts.status(key);}});
+        list.add(new SliderRow("Warn before night",0,120,5,()->c.nightLeadSeconds,v->c.nightLeadSeconds=(int)Math.round(v),v->Math.round(v)+"s"));
+        list.add(new SwitchRow("Timer on screen",()->c.nightShowTimer,()->c.nightShowTimer=!c.nightShowTimer));
+        list.add(new SwitchRow("Popup",()->c.nightPopup,()->c.nightPopup=!c.nightPopup));
+        list.add(new SwitchRow("Sound",()->c.nightSound,()->c.nightSound=!c.nightSound));
+        list.add(new SliderRow("Timer size",0.5,3,0.05,()->c.nightScale,v->c.nightScale=v,ModMenuScreen::percent));
+        list.add(new SliderRow("Popup size",0.5,3,0.05,()->c.nightPopupScale,v->c.nightPopupScale=v,ModMenuScreen::percent));
+        colorSection(list,"night","Timer","Snowy World: Day, night in 6:02",NightAlerts.DAY_COLOR,AuctionReminders.BACKGROUND);
+        colorSection(list,"nightPopup","Popup","It's night in Snowy World!",NightAlerts.NIGHT_COLOR,AuctionReminders.BACKGROUND);
+        list.add(new ActionRow("Test alert","Test",NightAlerts::test));
+        list.add(new InfoRow("~ before a time","Estimate from your last visit to that world",()->""));
+        return list;
+    }
+
+    private List<Row> areaRows(){
+        var c=NewwindUtilsConfigManager.get();
+        List<Row> list=new ArrayList<>();
+        list.add(new SwitchRow("Enabled",()->c.areaEnabled,()->c.areaEnabled=!c.areaEnabled));
+        list.add(new SwitchRow("Other players' items",()->c.areaOthers,()->c.areaOthers=!c.areaOthers));
+        list.add(new SwitchRow("Explosions",()->c.areaExplosions,()->c.areaExplosions=!c.areaExplosions));
+        list.add(new SliderRow("Line width",1,8,0.5,()->c.areaLineWidth,v->c.areaLineWidth=v,AreaRadius::number));
+        var keys=AreaRadius.editable();
+        if(keys.isEmpty())list.add(new InfoRow("Item radius","Hold or wear an area item to set its radius",()->""));
+        for(String key:keys){
+            list.add(new SliderRow(AreaRadius.name(key),0,AreaLogic.MAX,0.5,()->AreaRadius.value(key),v->c.areaRadii.put(key,v),v->AreaRadius.label(key)));
+            if(c.areaRadii.containsKey(key))list.add(new ActionRow("Reset "+AreaRadius.name(key),"Reset",()->{c.areaRadii.remove(key);changed();}));
+        }
+        list.add(new InfoRow("~ and dashed circles","Estimate until the mod measures it or you set it",()->""));
+        return list;
+    }
+
     // ---------------------------------------------------------------- troll pages
 
-    /** Plain chat only: a troll reply may never run a command. */
-    private static boolean chatText(String s){return s!=null&&!s.isBlank()&&!s.trim().startsWith("/")&&s.length()<=200;}
     private List<Row> likeRows(){
         var c=NewwindUtilsConfigManager.get();
         List<Row> list=new ArrayList<>();
         list.add(new SwitchRow("Enabled",()->c.trollLikeEnabled,()->c.trollLikeEnabled=!c.trollLikeEnabled));
-        list.add(new TextRow("Like list","names, comma separated",2048,()->c.trollLikeList,WelcomeNames::valid,v->c.trollLikeList=v));
+        list.add(new TextRow("Like list","names, comma separated",2048,()->c.trollLikeList,PlayerNames::valid,v->c.trollLikeList=v));
         list.add(new InfoRow("How it works","Works offline too; waits out the server cooldown",()->""));
         voteStatus(list,"like",c.trollLikeList);
         return list;
     }
     /** One row per listed player with the time until their next /like or /dislike. */
     private void voteStatus(List<Row> list,String command,String names){
-        for(String n:WelcomeNames.parse(names))list.add(new InfoRow(n,"",()->TrollVotes.status(command+" "+n)));
+        for(String n:PlayerNames.parse(names))list.add(new InfoRow(n,"",()->TrollVotes.status(command+" "+n)));
     }
     private List<Row> dislikeRows(){
         var c=NewwindUtilsConfigManager.get();
         List<Row> list=new ArrayList<>();
         list.add(new SwitchRow("Enabled",()->c.trollDislikeEnabled,()->c.trollDislikeEnabled=!c.trollDislikeEnabled));
-        list.add(new TextRow("Dislike list","names, comma separated",2048,()->c.trollDislikeList,WelcomeNames::valid,v->c.trollDislikeList=v));
+        list.add(new TextRow("Dislike list","names, comma separated",2048,()->c.trollDislikeList,PlayerNames::valid,v->c.trollDislikeList=v));
         list.add(new InfoRow("How it works","A name on both lists only gets disliked",()->""));
         voteStatus(list,"dislike",c.trollDislikeList);
         return list;
-    }
-    private List<Row> ggRows(){
-        var c=NewwindUtilsConfigManager.get();
-        return List.of(
-            new SwitchRow("Enabled",()->c.trollGgEnabled,()->c.trollGgEnabled=!c.trollGgEnabled),
-            new TextRow("When you win","sent after you kill someone",200,()->c.trollGgWinMessage,ModMenuScreen::chatText,v->c.trollGgWinMessage=v.trim()),
-            new TextRow("When you lose","sent after someone kills you",200,()->c.trollGgLoseMessage,ModMenuScreen::chatText,v->c.trollGgLoseMessage=v.trim()),
-            new SliderRow("Cooldown",1,60,1,()->c.trollGgCooldownSeconds,v->c.trollGgCooldownSeconds=(int)Math.round(v),v->Math.round(v)+"s"),
-            new InfoRow("How it knows","Death messages: \"X was slain by You\"",()->""));
     }
 
     private static String shortName(EffectKind k){
@@ -496,7 +562,7 @@ return switch(k){case BIND->"Bind";case GAPPLE->"Gap";case ELYTRA->"Elytra";case
         return super.mouseClicked(event,doubleClick);
     }
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
-        if(dragging!=null){dragging.dragTo(event.x());return true;}
+        if(dragging!=null){dragging.dragTo(event.x(),event.y());return true;}
         return super.mouseDragged(event,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
@@ -562,7 +628,12 @@ return switch(k){case BIND->"Bind";case GAPPLE->"Gap";case ELYTRA->"Elytra";case
         }
     }
 
-    private final class SliderRow extends Row {
+    private abstract class DragRow extends Row {
+        DragRow(String label){super(label);}
+        abstract void dragTo(double mouseX,double mouseY);
+    }
+
+    private final class SliderRow extends DragRow {
         final double min,max,step;final DoubleSupplier get;final DoubleConsumer set;final DoubleFunction<String> format;
         private int trackX,trackW;
         SliderRow(String label,double min,double max,double step,DoubleSupplier get,DoubleConsumer set,DoubleFunction<String> format){
@@ -582,9 +653,9 @@ return switch(k){case BIND->"Bind";case GAPPLE->"Gap";case ELYTRA->"Elytra";case
         boolean click(double mouseX,double mouseY,int x,int y,int w){
             trackW=controlWidth(w)-36;trackX=x+w-8-30-trackW;
             if(mouseX<trackX-4||mouseX>trackX+trackW+4)return false;
-            dragging=this;dragTo(mouseX);return true;
+            dragging=this;dragTo(mouseX,mouseY);return true;
         }
-        void dragTo(double mouseX){
+        void dragTo(double mouseX,double mouseY){
             double t=Math.max(0,Math.min(1,(mouseX-trackX)/Math.max(1,trackW)));
             double v=min+t*(max-min);v=Math.round(v/step)*step;
             set.accept(Math.max(min,Math.min(max,v)));
@@ -608,6 +679,82 @@ return switch(k){case BIND->"Bind";case GAPPLE->"Gap";case ELYTRA->"Elytra";case
             int sx=x+w-8-colors.length*14+2;
             for(int i=0;i<colors.length;i++)if(inside(mouseX,mouseY,sx+i*14-2,y+2,14,16)){select.accept(i);changed();return true;}
             return false;
+        }
+    }
+
+    /** Sample text in the chosen colors, on light and dark halves so opacity is visible. */
+    private final class PreviewRow extends Row {
+        final IntSupplier color,back;
+        PreviewRow(String sample,IntSupplier color,IntSupplier back){super(sample);this.color=color;this.back=back;}
+        @Override int height(){return 28;}
+        int controlWidth(int w){return 0;}
+        @Override void draw(GuiGraphicsExtractor g,int x,int y,int w,int mouseX,int mouseY,boolean inView){
+            g.fill(x,y,x+w/2,y+28,0xFF7FA8D8);g.fill(x+w/2,y,x+w,y+28,0xFF2A3A2C);
+            String s=fit(label,w-16);int sw=font.width(s),sx=x+(w-sw)/2;
+            g.fill(sx-4,y+6,sx+sw+4,y+21,back.getAsInt());
+            g.text(font,s,sx,y+10,color.getAsInt(),true);
+        }
+        void drawControl(GuiGraphicsExtractor g,int x,int y,int w,int mouseX,int mouseY){}
+        boolean click(double mouseX,double mouseY,int x,int y,int w){return false;}
+    }
+
+    /** Any color: click to unfold a saturation/brightness field, a hue bar, a hex box and a Default button. */
+    private final class PickerRow extends DragRow {
+        private static final int FIELD=44;
+        final IntSupplier get;final IntConsumer set;final Runnable reset;final EditBox hex;
+        private boolean hueDrag;private int fx,fy,fw;
+        PickerRow(String label,IntSupplier get,IntConsumer set,Runnable reset){
+            super(label);this.get=get;this.set=set;this.reset=reset;
+            if(!open()){hex=null;return;}
+            hex=new EditBox(font,0,0,60,10,Component.literal(label+" hex"));
+            hex.setBordered(false);hex.setMaxLength(7);hex.setValue(HudColors.hex(get.getAsInt()));
+            hex.setResponder(v->{int rgb=HudColors.parse(v);if(rgb>=0&&rgb!=get.getAsInt()&&hexFocused()){set.accept(rgb);save();}});
+            hex.setVisible(false);addRenderableWidget(hex);rowBoxes.add(hex);
+        }
+        private boolean hexFocused(){return hex!=null&&hex.isFocused();}
+        private boolean open(){return openPicker.equals(label);}
+        /** Keeps the chosen hue while the color itself is grey or black. */
+        private float[] hsv(){
+            int rgb=get.getAsInt();float[] h=pickerHsv.get(label);
+            if(h==null||HudColors.fromHsv(h[0],h[1],h[2])!=rgb){h=HudColors.toHsv(rgb);pickerHsv.put(label,h);}
+            return h;
+        }
+        @Override int height(){return open()?20+FIELD+34:20;}
+        int controlWidth(int w){return font.width("#DDDDDD")+22;}
+        void drawControl(GuiGraphicsExtractor g,int x,int y,int w,int mouseX,int mouseY){
+            int rgb=get.getAsInt();String code=HudColors.hex(rgb);
+            round(g,x+w-20,y+4,12,12,0x88FFFFFF);round(g,x+w-19,y+5,10,10,0xFF000000|rgb);
+            text(g,code,x+w-26-font.width(code),y+6,MUTED);
+            if(!open())return;
+            float[] h=hsv();fx=x+8;fy=y+21;fw=w-16;
+            for(int i=0;i<fw;i+=2){
+                int e=Math.min(fw,i+2);
+                g.fillGradient(fx+i,fy,fx+e,fy+FIELD,0xFF000000|HudColors.fromHsv(h[0],i/(float)Math.max(1,fw-1),1),0xFF000000);
+                g.fill(fx+i,fy+FIELD+4,fx+e,fy+FIELD+12,0xFF000000|HudColors.fromHsv(i/(float)fw,1,1));
+            }
+            int px=fx+Math.round(h[1]*(fw-1)),py=fy+Math.round((1-h[2])*(FIELD-1));
+            g.outline(px-3,py-3,7,7,0xFF000000);g.outline(px-2,py-2,5,5,0xFFFFFFFF);
+            int hx=fx+Math.round(h[0]*(fw-1));g.fill(hx-2,fy+FIELD+2,hx+3,fy+FIELD+14,0xFF000000);g.fill(hx-1,fy+FIELD+3,hx+2,fy+FIELD+13,0xFFFFFFFF);
+            int by=fy+FIELD+16;
+            round(g,fx,by,58,13,hexFocused()?0x88000000:0x55000000);
+            if(!hexFocused()&&!hex.getValue().equals(code))hex.setValue(code);
+            hex.setX(fx+5);hex.setY(by+3);hex.setWidth(50);hex.setVisible(by>=rowsTop()&&by+13<=contentBottom());
+            int dw=font.width("Default")+10,dx=fx+fw-dw;
+            round(g,dx,by,dw,13,inside(mouseX,mouseY,dx,by,dw,13)?ACCENT_HOVER:ACCENT_SOFT);centered(g,"Default",dx+dw/2,by+3,0xFFFFFFFF);
+        }
+        boolean click(double mouseX,double mouseY,int x,int y,int w){
+            if(mouseY<y+20){openPicker=open()?"":label;changed();return true;}
+            fx=x+8;fy=y+21;fw=w-16;int by=fy+FIELD+16,dw=font.width("Default")+10;
+            if(mouseY<by-1){hueDrag=mouseY>=fy+FIELD+2;dragging=this;dragTo(mouseX,mouseY);return true;}
+            if(inside(mouseX,mouseY,fx+fw-dw,by,dw,13)){reset.run();changed();return true;}
+            if(inside(mouseX,mouseY,fx,by,58,13)&&hex.isVisible()){setFocused(hex);hex.setFocused(true);}
+            return true;
+        }
+        void dragTo(double mouseX,double mouseY){
+            float[] h=hsv().clone();float t=(float)Math.max(0,Math.min(1,(mouseX-fx)/Math.max(1,fw-1)));
+            if(hueDrag)h[0]=Math.min(0.9999F,t);
+            else {h[1]=t;h[2]=1-(float)Math.max(0,Math.min(1,(mouseY-fy)/(FIELD-1)));}
+            pickerHsv.put(label,h);set.accept(HudColors.fromHsv(h[0],h[1],h[2]));
         }
     }
 

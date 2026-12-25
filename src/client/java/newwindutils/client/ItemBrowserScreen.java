@@ -230,15 +230,11 @@ public class ItemBrowserScreen extends Screen {
         if(sel)g.outline(lx,y,w,ROW_H-2,ACCENT);
         round(g,lx+3,y+2,18,18,0x40000000);
         drawIcon(g,e,lx+4,y+3,1);
-        String chip=e.material();int chipW=Math.min(w/3,font.width(chip)+8);
-        int textW=w-30-chipW-6;
+        int textW=w-32;
         text(g,fit(e.name(),textW),lx+26,y+3,TEXT);
         int up=ItemCatalog.firstMatchingUpgrade(e,query);
         String sub=up>=0&&!query.isBlank()?"via upgrade: "+e.upgrades().get(up).name():!e.effects().isEmpty()?e.effects().get(0):e.type();
         text(g,fit(sub,textW),lx+26,y+13,up>=0&&!query.isBlank()?ACCENT_HOVER:MUTED);
-        int cx=lx+w-4-chipW;
-        round(g,cx,y+6,chipW,10,0x22FFFFFF);
-        text(g,fit(chip,chipW-6),cx+4,y+7,MUTED);
     }
 
     private void drawDetail(GuiGraphicsExtractor g,int mouseX,int mouseY){
@@ -256,7 +252,6 @@ public class ItemBrowserScreen extends Screen {
         String type=fit(e.type(),tw-6);int typeW=font.width(type)+8;
         round(g,tx,y+16,typeW,11,categoryColor(e.category()));
         text(g,type,tx+4,y+18,categoryText(e.category()));
-        text(g,fit(e.material(),tw),tx,y+30,FAINT);
         y+=ICON_BOX+8;
 
         if(e.baseSharpness()>0||e.baseUnbreaking()>0){

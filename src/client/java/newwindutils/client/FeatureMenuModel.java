@@ -9,7 +9,6 @@ public final class FeatureMenuModel {
     private static final List<Card> CARDS=List.of(
         new Card("dungeons","Dungeon Stats","Loot, runs and leaderboards","Track dungeon earnings, chests, kills and personal bests.","minecraft:chest",0xFFFFCA6A,Tab.FEATURES),
         new Card("dailies","Dailies","Daily rewards","Automatic /daily with cooldown tracking.","minecraft:clock",0xFFFFCA6A,Tab.FEATURES),
-        new Card("welcome","Auto Welcome Back","Welcome joining players","Send a customizable welcome in public chat.","minecraft:oak_sign",0xFF72D6B2,Tab.FEATURES),
         new Card("turkey","Turkey-Chan","Spawn alerts and waypoint","Find the coordinates announced in chat.","minecraft:feather",0xFFFF70DC,Tab.FEATURES),
         new Card("auctions","Auction reminders","Watch selected auctions","Set an alert from an AH auction and follow its countdown.","minecraft:gold_ingot",0xFFFFCA6A,Tab.FEATURES),
         new Card("items","Item search","Gods and upgrades","Browse items, abilities, upgrades and material costs.","minecraft:enchanted_book",0xFF66B8FF,Tab.FEATURES),

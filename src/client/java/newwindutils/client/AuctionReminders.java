@@ -23,6 +23,7 @@ public final class AuctionReminders {
     private static Observed lastObservation;
     private static Button button;private static Screen buttonScreen;
     private static final Deque<String> alerts=new ArrayDeque<>();
+    static final int BACKGROUND=0xB0101620;
     private static String popup="",lastServer="";private static long popupAt;
     private static List<String> lore(ItemStack s){var l=s.get(DataComponents.LORE);return l==null?List.of():l.lines().stream().map(v->v.getString().replaceAll("§.","").trim()).toList();}
     private static String seller(ItemStack s){return lore(s).stream().filter(v->v.startsWith("Seller:")).map(v->v.substring(7).trim()).findFirst().orElse("");}
@@ -111,8 +112,8 @@ public final class AuctionReminders {
         long now=System.currentTimeMillis();String realm=server();var entries=c.auctionReminders.stream().filter(e->e.server.equals(realm) && e.end>now).sorted(Comparator.comparingLong(e->e.end)).toList();
         List<String> lines=new ArrayList<>();for(var e:entries.stream().limit(5).toList())lines.add(e.name+" — "+(e.precision>1?"~":"")+AuctionReminderLogic.remaining(e.end-now));
         if(entries.size()>5)lines.add("+"+(entries.size()-5)+" more (Auction reminders)");
-        if(c.auctionShowTimers)draw(g,lines,c.auctionX,c.auctionY,c.auctionScale,0xFFFFFFFF);
-        if(c.auctionShowPopup && !popup.isEmpty() && now-popupAt<6000)draw(g,List.of(popup),c.auctionPopupX,c.auctionPopupY,c.auctionPopupScale,ReminderAppearance.fadedColor(0xFFCE70,Math.min(1,(6000-(now-popupAt))/800.0)));
+        if(c.auctionShowTimers)draw(g,lines,c.auctionX,c.auctionY,c.auctionScale,0xFFFFFFFF,c.colors("auction"));
+        if(c.auctionShowPopup && !popup.isEmpty() && now-popupAt<6000)draw(g,List.of(popup),c.auctionPopupX,c.auctionPopupY,c.auctionPopupScale,ReminderAppearance.fadedColor(0xFFCE70,Math.min(1,(6000-(now-popupAt))/800.0)),c.colors("auctionPopup"));
     }
     /** Draws the countdown list (real reminders, or a sample) for the layout editor; returns {x,y,w,h} on screen. */
     static float[] drawLayoutSample(GuiGraphicsExtractor g){
@@ -120,17 +121,17 @@ public final class AuctionReminders {
         List<String> lines=new ArrayList<>(c.auctionReminders.stream().filter(e->e.server.equals(realm) && e.end>now).sorted(Comparator.comparingLong(e->e.end)).limit(5)
                 .map(e->e.name+" — "+(e.precision>1?"~":"")+AuctionReminderLogic.remaining(e.end-now)).toList());
         if(lines.isEmpty())lines.add("Example auction — 4m 12s");
-        return draw(g,lines,c.auctionX,c.auctionY,c.auctionScale,0xFFFFFFFF);
+        return draw(g,lines,c.auctionX,c.auctionY,c.auctionScale,0xFFFFFFFF,c.colors("auction"));
     }
     static float[] drawLayoutPopup(GuiGraphicsExtractor g){
         var c=NewwindUtilsConfigManager.get();
-        return draw(g,List.of("Check AH: Example auction — 1m 30s left"),c.auctionPopupX,c.auctionPopupY,c.auctionPopupScale,0xFFFFCE70);
+        return draw(g,List.of("Check AH: Example auction — 1m 30s left"),c.auctionPopupX,c.auctionPopupY,c.auctionPopupScale,0xFFFFCE70,c.colors("auctionPopup"));
     }
-    private static float[] draw(GuiGraphicsExtractor g,List<String> values,double xp,double yp,double scale,int color){
+    static float[] draw(GuiGraphicsExtractor g,List<String> values,double xp,double yp,double scale,int color,HudColors colors){
         if(values.isEmpty())return null;var client=Minecraft.getInstance();int sw=client.getWindow().getGuiScaledWidth(),sh=client.getWindow().getGuiScaledHeight();
         int max=Math.max(1,(int)((sw-12)/scale)-8);List<String> lines=values.stream().map(s->client.font.plainSubstrByWidth(s,max)).toList();int w=lines.stream().mapToInt(client.font::width).max().orElse(0)+8,h=lines.size()*12+6;
         float fitted=(float)Math.min(scale,Math.min((sw-8.0)/w,(sh-8.0)/h));float x=(float)(4+Math.max(0,sw-8-w*fitted)*xp/100),y=(float)(4+Math.max(0,sh-8-h*fitted)*yp/100);
-        var pose=g.pose();pose.pushMatrix();pose.translate(x,y);pose.scale(fitted,fitted);g.fill(0,0,w,h,0xB0101620);for(int i=0;i<lines.size();i++)g.text(client.font,lines.get(i),4,3+i*12,color,true);pose.popMatrix();
+        var pose=g.pose();pose.pushMatrix();pose.translate(x,y);pose.scale(fitted,fitted);g.fill(0,0,w,h,colors.background(BACKGROUND));for(int i=0;i<lines.size();i++)g.text(client.font,lines.get(i),4,3+i*12,colors.text(color),true);pose.popMatrix();
         return new float[]{x,y,w*fitted,h*fitted};
     }
     public static void open(Screen parent){var c=NewwindUtilsConfigManager.get();Minecraft.getInstance().gui.setScreen(new SimpleSettingsScreen(parent,"Auction reminders","Open an AH auction, then press Set reminder. ~ = approximate.",()->{

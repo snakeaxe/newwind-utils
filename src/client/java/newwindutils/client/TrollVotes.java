@@ -41,9 +41,9 @@ public final class TrollVotes {
     /** Commands to keep running, in order: dislikes first; a name on both lists is only disliked. */
     static List<String> commands(NewwindUtilsConfig c){
         List<String> out=new ArrayList<>();
-        var dislikes=WelcomeNames.parse(c.trollDislikeList);
+        var dislikes=PlayerNames.parse(c.trollDislikeList);
         if(c.trollDislikeEnabled)for(String n:dislikes)out.add("dislike "+n);
-        if(c.trollLikeEnabled)for(String n:WelcomeNames.parse(c.trollLikeList))if(!dislikes.contains(n))out.add("like "+n);
+        if(c.trollLikeEnabled)for(String n:PlayerNames.parse(c.trollLikeList))if(!dislikes.contains(n))out.add("like "+n);
         return out;
     }
 

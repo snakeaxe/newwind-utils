@@ -29,10 +29,14 @@ public class ReminderAppearanceScreen extends MenuScreen {
         SimpleSettingsScreen.number("Text red",()->(c.bindReminderColor>>16)&255,v->c.bindReminderColor=(c.bindReminderColor&0x00FFFF)|((int)Math.round(v)<<16),0,255,1),
         SimpleSettingsScreen.number("Text green",()->(c.bindReminderColor>>8)&255,v->c.bindReminderColor=(c.bindReminderColor&0xFF00FF)|((int)Math.round(v)<<8),0,255,1),
         SimpleSettingsScreen.number("Text blue",()->c.bindReminderColor&255,v->c.bindReminderColor=(c.bindReminderColor&0xFFFF00)|(int)Math.round(v),0,255,1),
-        SimpleSettingsScreen.number("Background opacity (0 = off)",()->c.bindReminderBackgroundOpacity,v->c.bindReminderBackgroundOpacity=(int)Math.round(v),0,220,1),
+        SimpleSettingsScreen.number("Text opacity",()->c.bindReminderTextOpacity,v->c.bindReminderTextOpacity=(int)Math.round(v),0,255,1),
+        SimpleSettingsScreen.number("Background red",()->(c.bindReminderBackgroundColor>>16)&255,v->c.bindReminderBackgroundColor=(c.bindReminderBackgroundColor&0x00FFFF)|((int)Math.round(v)<<16),0,255,1),
+        SimpleSettingsScreen.number("Background green",()->(c.bindReminderBackgroundColor>>8)&255,v->c.bindReminderBackgroundColor=(c.bindReminderBackgroundColor&0xFF00FF)|((int)Math.round(v)<<8),0,255,1),
+        SimpleSettingsScreen.number("Background blue",()->(c.bindReminderBackgroundColor>>0)&255,v->c.bindReminderBackgroundColor=(c.bindReminderBackgroundColor&0xFFFF00)|((int)Math.round(v)<<0),0,255,1),
+        SimpleSettingsScreen.number("Background opacity (0 = off)",()->c.bindReminderBackgroundOpacity,v->c.bindReminderBackgroundOpacity=(int)Math.round(v),0,255,1),
         SimpleSettingsScreen.action(()->"Color presets",()->colors()),
         SimpleSettingsScreen.action(()->"Test fading popup in game",()->{save();BindReminders.preview();}),
-        SimpleSettingsScreen.action(()->"Reset appearance",()->{c.bindReminderScale=1.2;c.bindReminderColor=0xFFF1C9;c.bindReminderFont="minecraft:default";c.bindReminderBold=false;c.bindReminderItalic=false;c.bindReminderShadow=true;c.bindReminderBackgroundOpacity=75;})
+        SimpleSettingsScreen.action(()->"Reset appearance",()->{c.bindReminderScale=1.2;c.bindReminderColor=0xFFF1C9;c.bindReminderFont="minecraft:default";c.bindReminderBold=false;c.bindReminderItalic=false;c.bindReminderShadow=true;c.bindReminderBackgroundOpacity=75;c.bindReminderBackgroundColor=0x08111C;c.bindReminderTextOpacity=255;})
     );}
     @Override protected void init(){
         var rows=rows();int count=count(),pages=(rows.size()+count-1)/count;page=Math.floorMod(page,pages);

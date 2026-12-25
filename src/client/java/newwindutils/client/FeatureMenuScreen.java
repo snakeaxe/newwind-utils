@@ -27,7 +27,6 @@ public class FeatureMenuScreen extends MenuScreen {
     private void open(String id){switch(id){
         case "dungeons"->newwindutils.client.dungeons.DungeonStatsClient.open(this);
         case "dailies"->DailiesScreen.open(this);
-        case "welcome"->minecraft.gui.setScreen(new AutoWelcomeScreen(this));
         case "turkey"->TurkeyAlerts.open(this);
         case "auctions"->AuctionReminders.open(this);
         case "effects"->OpponentEffectSettings.open(this);

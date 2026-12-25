@@ -20,6 +20,8 @@ import com.google.gson.GsonBuilder;
 public class ModConfig {
     public boolean enabled=false, onlyInDungeons=false;
     public boolean hudBackgroundEnabled=true;
+    /** Replaces every text color when set; -1 keeps the colors per line. */
+    public int hudTextColor=-1,hudTextOpacity=255;
     public int hudBackgroundOpacity=128,hudBackgroundRed=0,hudBackgroundGreen=0,hudBackgroundBlue=0;
     private static int channel(int value){return Math.max(0,Math.min(255,value));}
     public int hudBackgroundColor(){return hudBackgroundEnabled?(channel(hudBackgroundOpacity)<<24)|(channel(hudBackgroundRed)<<16)|(channel(hudBackgroundGreen)<<8)|channel(hudBackgroundBlue):0;}

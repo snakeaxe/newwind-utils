@@ -10,7 +10,6 @@ public final class ChatMessageObservers {
             newwindutils.client.dungeons.DungeonStatsClient.receive(message,overlay);
             Dailies.notice(message.getString(),overlay);
             TrollVotes.notice(message.getString(),overlay);
-            AutoWelcome.notice(message.getString(),overlay);
             TurkeyAlerts.notice(message.getString(),overlay);
             ReadableJoins.notice(message,overlay);
             return true;
