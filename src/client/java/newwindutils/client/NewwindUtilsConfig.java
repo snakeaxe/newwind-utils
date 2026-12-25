@@ -3,24 +3,38 @@ package newwindutils.client;
 public class NewwindUtilsConfig {
     public boolean readableObscuraJoins=true;
     public boolean turkeyAlerts=true, turkeyWaypoint=true;
-    public boolean autoWelcomeEnabled=false;
-    public int welcomeJoinDelaySeconds=3,welcomeCooldownSeconds=5;
+
+    /** Colors per HUD: self, auction, auctionPopup, night, nightPopup, turkey. */
+    public java.util.Map<String,HudColors> hudColors=new java.util.HashMap<>();
+    public HudColors colors(String hud){return hudColors.computeIfAbsent(hud,k->new HudColors());}
+
+    // Night alerts
+    public boolean nightAlertsEnabled=true,nightShowTimer=true,nightPopup=true,nightSound=true;
+    public int nightLeadSeconds=0;
+    public double nightX=0,nightY=40,nightScale=1,nightPopupX=50,nightPopupY=10,nightPopupScale=1.4;
+    /** Last known time per dimension, keyed server|dimension. */
+    public java.util.Map<String,WorldClock> worldClocks=new java.util.HashMap<>();
+    /** Alert choice per dimension; dimensions not listed use the default (on for seasonal worlds). */
+    public java.util.Map<String,Boolean> nightWorlds=new java.util.HashMap<>();
+
+    // Area radius
+    public boolean areaEnabled=true,areaOthers=true,areaExplosions=true;
+    public double areaLineWidth=3;
+    /** Radii you set yourself, by item id ("+" = with its area upgrade); 0 hides that item. */
+    public java.util.Map<String,Double> areaRadii=new java.util.HashMap<>();
+    /** Radii measured in play. */
+    public java.util.Map<String,AreaLogic.Seen> areaSeen=new java.util.HashMap<>();
+
     public boolean autoDaily=false;
     public boolean autoVote=false;
     public String dailiesServer="";
     public java.util.Map<String,Long> dailyReadyAt=new java.util.HashMap<>();
-    public boolean welcomeWhitelistOnly=false;
-    public String welcomeWhitelist="",welcomeBlacklist="";
-    public String autoWelcomeMessage="WB {player}";
 
     // Troll tab
     public boolean trollLikeEnabled=false,trollDislikeEnabled=false;
     /** When each auto /like or /dislike may run again, keyed server/player/command (from the server's cooldown reply). */
     public java.util.Map<String,Long> trollVoteReadyAt=new java.util.HashMap<>();
     public String trollLikeList="",trollDislikeList="";
-    public boolean trollGgEnabled=false;
-    public String trollGgWinMessage="GG",trollGgLoseMessage="GG, nice fight";
-    public int trollGgCooldownSeconds=5;
 
     public boolean auctionRemindersEnabled=true,auctionShowTimers=true,auctionShowPopup=true;
     public int auctionLeadSeconds=90;
@@ -48,6 +62,8 @@ public class NewwindUtilsConfig {
     public boolean nametagBold = false;
     public boolean nametagBackground = true;
     public int nametagBackgroundOpacity = 64;
+    public int nametagBackgroundColor = 0;
+    public int nametagTextOpacity = 255;
     public boolean nametagTimeColors = false;
     public NametagLayout nametagLayout = NametagLayout.STACKED;
     public NametagColor nametagColor = NametagColor.WHITE;
@@ -69,13 +85,16 @@ public class NewwindUtilsConfig {
     public double bindReminderLeadSeconds=1.0,bindReminderPopupSeconds=0.9;
     public int bindReminderYPercent=35;
     public double bindReminderScale=1.2;
-    public int bindReminderColor=0xFFF1C9,bindReminderBackgroundOpacity=75;
+    public int bindReminderColor=0xFFF1C9,bindReminderBackgroundOpacity=75,bindReminderBackgroundColor=0x08111C,bindReminderTextOpacity=255;
     public String bindReminderFont="minecraft:default";
     public boolean bindReminderBold=false,bindReminderItalic=false,bindReminderShadow=true;
     public java.util.Map<String,BindReminderRule> bindReminderRules=defaultReminderRules();
     private static java.util.Map<String,BindReminderRule> defaultReminderRules(){
         var rules=new java.util.LinkedHashMap<String,BindReminderRule>();rules.put("bind",new BindReminderRule(true,"Bind {player}"));rules.put("gapple_bind",new BindReminderRule(false,"Gapple bind {player}"));rules.put("elytra_bind",new BindReminderRule(false,"Elytra bind {player}"));rules.put("food_bind",new BindReminderRule(false,"Food bind {player}"));rules.put("status:minecraft:poison",new BindReminderRule(false,"Refresh {effect} on {player}"));rules.put("status:minecraft:wither",new BindReminderRule(false,"Refresh {effect} on {player}"));return rules;
     }
+    public java.util.List<WardrobeSet> wardrobeSets=new java.util.ArrayList<>();
+    public int wardrobeSelected=0;
+    /** Gear of the selected set. Kept under its old name so earlier loadouts carry over. */
     public java.util.Map<String,WardrobeModel.Piece> wardrobe=new java.util.LinkedHashMap<>();
     public boolean wardrobeUpgradeFlatHp=false;
     public java.util.List<CatalogIdentity> catalogIdentities=new java.util.ArrayList<>();
@@ -145,17 +164,28 @@ public class NewwindUtilsConfig {
     public HudColorPreset colorPreset = HudColorPreset.OCEAN;
 
     public void clamp() {
-        welcomeJoinDelaySeconds=clampInt(welcomeJoinDelaySeconds,0,WelcomeQueue.MAX_JOIN_DELAY_SECONDS);
-        welcomeCooldownSeconds=clampInt(welcomeCooldownSeconds,1,WelcomeQueue.MAX_COOLDOWN_SECONDS);
-        trollGgCooldownSeconds=clampInt(trollGgCooldownSeconds,1,60);
         if(trollVoteReadyAt==null)trollVoteReadyAt=new java.util.HashMap<>();trollVoteReadyAt.values().removeIf(java.util.Objects::isNull);if(trollLikeList==null)trollLikeList="";if(trollDislikeList==null)trollDislikeList="";
-        if(trollGgWinMessage==null)trollGgWinMessage="GG";if(trollGgLoseMessage==null)trollGgLoseMessage="GG, nice fight";
 
-        if(autoWelcomeMessage!=null)autoWelcomeMessage=autoWelcomeMessage.replace(":random:","").trim();
         if(dailyReadyAt==null)dailyReadyAt=new java.util.HashMap<>();dailyReadyAt.values().removeIf(java.util.Objects::isNull);if(dailiesServer==null)dailiesServer="";
         sharpenEmbersPerLevel=90;sharpenEggsPerLevel=90;reinforceCoinsPerLevel=90;reinforceRemsPerLevel=90;embersPerEgg=4;eggsPerStack=64;
 
         focusMaxDistance=64;focusMinDot=0.5;focusDistanceWeight=0.1;showOnlyLocalInflictedOnTargets=false;
+
+        if(hudColors==null)hudColors=new java.util.HashMap<>();hudColors.values().removeIf(java.util.Objects::isNull);hudColors.values().forEach(HudColors::clamp);
+        nametagBackgroundColor&=0xFFFFFF;nametagTextOpacity=clampInt(nametagTextOpacity,0,255);
+
+        nightLeadSeconds=clampInt(nightLeadSeconds,0,120);
+        nightX=AuctionReminderLogic.bounded(nightX,0,100,0);nightY=AuctionReminderLogic.bounded(nightY,0,100,40);nightScale=AuctionReminderLogic.bounded(nightScale,0.5,3,1);
+        nightPopupX=AuctionReminderLogic.bounded(nightPopupX,0,100,50);nightPopupY=AuctionReminderLogic.bounded(nightPopupY,0,100,10);nightPopupScale=AuctionReminderLogic.bounded(nightPopupScale,0.5,3,1.4);
+        if(nightWorlds==null)nightWorlds=new java.util.HashMap<>();nightWorlds.values().removeIf(java.util.Objects::isNull);
+        if(worldClocks==null)worldClocks=new java.util.HashMap<>();
+        long oldest=System.currentTimeMillis()-WorldClock.KEEP_MILLIS;
+        worldClocks.values().removeIf(w->w==null || w.clock==null || !Double.isFinite(w.ticks) || !Double.isFinite(w.rate) || w.visited<oldest);
+
+        areaLineWidth=AuctionReminderLogic.bounded(areaLineWidth,1,8,3);
+        if(areaRadii==null)areaRadii=new java.util.HashMap<>();areaRadii.entrySet().removeIf(e->e.getValue()==null || !Double.isFinite(e.getValue()) || AreaLogic.ofKey(e.getKey())==null);
+        areaRadii.replaceAll((k,v)->Math.max(0,Math.min(AreaLogic.MAX,v)));
+        if(areaSeen==null)areaSeen=new java.util.HashMap<>();areaSeen.entrySet().removeIf(e->e.getValue()==null || !Double.isFinite(e.getValue().max) || e.getValue().max<=0 || AreaLogic.ofKey(e.getKey())==null);
 
         auctionLeadSeconds=Math.max(60,Math.min(120,auctionLeadSeconds));
         auctionX=AuctionReminderLogic.bounded(auctionX,0,100,50);auctionY=AuctionReminderLogic.bounded(auctionY,0,100,0);
@@ -175,7 +205,16 @@ public class NewwindUtilsConfig {
         bindReminderYPercent=Math.max(15,Math.min(75,bindReminderYPercent));
         ReminderAppearance.clamp(this);
         if(wardrobe==null)wardrobe=new java.util.LinkedHashMap<>();
-        wardrobe.entrySet().removeIf(e->e.getValue()==null || e.getValue().key()==null || !java.util.Set.of("HEAD","CHEST","LEGS","FEET","HAND","OFFHAND").contains(e.getKey()));
+        if(wardrobeSets==null)wardrobeSets=new java.util.ArrayList<>();
+        wardrobeSets.removeIf(java.util.Objects::isNull);
+        if(wardrobeSets.isEmpty()){var first=new WardrobeSet();first.gear=wardrobe;wardrobeSets.add(first);}
+        for(var set:wardrobeSets){
+            set.name=WardrobeSet.cleanName(set.name);
+            if(set.gear==null)set.gear=new java.util.LinkedHashMap<>();
+            WardrobeSet.clean(set.gear);
+        }
+        wardrobeSelected=clampInt(wardrobeSelected,0,wardrobeSets.size()-1);
+        wardrobe=wardrobeSets.get(wardrobeSelected).gear;
         sharpenEmbersPerLevel=clampInt(sharpenEmbersPerLevel,0,1000000);
         sharpenEggsPerLevel=clampInt(sharpenEggsPerLevel,0,1000000);
         reinforceCoinsPerLevel=clampInt(reinforceCoinsPerLevel,0,1000000);

@@ -80,13 +80,14 @@ public class NewwindUtilsSelfHud {
         int width=size.width(),height=size.height();
         NewwindUtilsConfig.HudColorPreset preset = config.colorPreset;
 
-        graphics.fill(x, y, x + width, y + height, preset.backgroundColor());
+        HudColors colors = config.colors("self");
+        graphics.fill(x, y, x + width, y + height, colors.background(preset.backgroundColor()));
         if (config.showOutline) {
             graphics.outline(x, y, width, height, preset.outlineColor());
         }
 
         int lineY = y + PADDING;
-        graphics.text(client.font, "On You", x + PADDING, lineY, preset.headerColor(), config.shadowText);
+        graphics.text(client.font, "On You", x + PADDING, lineY, colors.text(preset.headerColor()), config.shadowText);
         lineY += LINE_HEIGHT;
 
         for (ActiveEffectTimer timer : selfTimers) {
@@ -95,7 +96,7 @@ public class NewwindUtilsSelfHud {
                     formatTimer(timer, gameTime, config),
                     x + PADDING,
                     lineY,
-                    preset.textColor(),
+                    colors.text(preset.textColor()),
                     config.shadowText
             );
             lineY += LINE_HEIGHT;

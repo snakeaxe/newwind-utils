@@ -13,7 +13,9 @@ public final class ReminderAppearance {
         if(!Double.isFinite(c.bindReminderScale))c.bindReminderScale=1.2;
         c.bindReminderScale=Math.max(0.5,Math.min(3,c.bindReminderScale));
         c.bindReminderColor&=0xFFFFFF;
-        c.bindReminderBackgroundOpacity=Math.max(0,Math.min(220,c.bindReminderBackgroundOpacity));
+        c.bindReminderBackgroundOpacity=Math.max(0,Math.min(255,c.bindReminderBackgroundOpacity));
+        c.bindReminderBackgroundColor&=0xFFFFFF;
+        c.bindReminderTextOpacity=Math.max(0,Math.min(255,c.bindReminderTextOpacity));
         if(c.bindReminderFont==null || Identifier.tryParse(c.bindReminderFont)==null)c.bindReminderFont="minecraft:default";
     }
     public static Style style(NewwindUtilsConfig c){
@@ -40,8 +42,8 @@ public final class ReminderAppearance {
         int w=lines.stream().mapToInt(font::width).max().orElse(0),h=lines.size()*12;
         float scale=fit(c.bindReminderScale,w,h,availableWidth,availableHeight);
         var pose=g.pose();pose.pushMatrix();pose.translate(center,top);pose.scale(scale,scale);
-        if(c.bindReminderBackgroundOpacity>0)g.fill(-w/2-7,-5,w/2+7,h+2,((int)(c.bindReminderBackgroundOpacity*alpha)<<24)|0x08111C);
-        int color=fadedColor(c.bindReminderColor,alpha);
+        if(c.bindReminderBackgroundOpacity>0)g.fill(-w/2-7,-5,w/2+7,h+2,((int)(c.bindReminderBackgroundOpacity*alpha)<<24)|c.bindReminderBackgroundColor);
+        int color=fadedColor(c.bindReminderColor,alpha*c.bindReminderTextOpacity/255);
         for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),-font.width(lines.get(i))/2,i*12,color,c.bindReminderShadow);
         pose.popMatrix();
         return new float[]{center+(-w/2F-7)*scale,top-5*scale,(w+14)*scale,(h+7)*scale};

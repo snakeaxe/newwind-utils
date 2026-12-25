@@ -97,7 +97,7 @@ public final class WardrobeModel {
                 }
             }
             sum+=percent;flat+=added;
-            if(percent!=0 || added!=0)breakdown.add(e.name()+": "+String.format(Locale.US,"%+.0f%%",percent)+(added==0?"":String.format(Locale.US," %+.0f HP",added)));
+            if(percent!=0 || added!=0)breakdown.add(e.name()+":"+(percent==0?"":String.format(Locale.US," %+.0f%%",percent))+(added==0?"":String.format(Locale.US," %+.0f HP",added)));
         }
         double hp=20+20*sum/100+flat;
         return new Health(Math.max(1,hp),sum,flat,breakdown);

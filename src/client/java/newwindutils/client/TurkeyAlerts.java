@@ -32,8 +32,8 @@ public final class TurkeyAlerts {
             int w=c.getWindow().getGuiScaledWidth();boolean same=dimension.equals(c.level.dimension().toString());
             String line="Turkey-Chan: "+target.x()+" "+target.y()+" "+target.z();
             if(same)line+=" | "+(int)c.player.position().distanceTo(new Vec3(target.x(),target.y(),target.z()))+" blocks";else line+=" | other dimension";
-            if(cfg.turkeyWaypoint)g.centeredText(c.font,c.font.plainSubstrByWidth(line,w-12),w/2,42,0xFFFFC45C);
-            if(System.currentTimeMillis()<popupUntil)g.centeredText(c.font,"Turkey-Chan spawned!",w/2,70,0xFFFF70DC);
+            if(cfg.turkeyWaypoint)label(g,c.font.plainSubstrByWidth(line,w-12),w/2,42,0xFFFFC45C);
+            if(System.currentTimeMillis()<popupUntil)label(g,"Turkey-Chan spawned!",w/2,70,0xFFFF70DC);
         });
         LevelExtractionEvents.END_EXTRACTION.register(ctx->{
             var c=Minecraft.getInstance();var cfg=NewwindUtilsConfigManager.get();Vec3 point=null;
@@ -50,6 +50,11 @@ public final class TurkeyAlerts {
                 }
             });
         });
+    }
+    private static void label(net.minecraft.client.gui.GuiGraphicsExtractor g,String s,int center,int y,int color){
+        var font=Minecraft.getInstance().font;var colors=NewwindUtilsConfigManager.get().colors("turkey");int half=font.width(s)/2,back=colors.background(0);
+        if((back>>>24)!=0)g.fill(center-half-4,y-3,center+half+4,y+11,back);
+        g.centeredText(font,s,center,y,colors.text(color));
     }
     public static void open(Screen parent){var c=NewwindUtilsConfigManager.get();Minecraft.getInstance().gui.setScreen(new SimpleSettingsScreen(parent,"Turkey-Chan alerts","Spawn alert and coordinate marker; clears on kill or disconnect.",()->List.of(
         SimpleSettingsScreen.action(()->"Alerts: "+c.turkeyAlerts,()->{c.turkeyAlerts=!c.turkeyAlerts;if(!c.turkeyAlerts)clear();}),

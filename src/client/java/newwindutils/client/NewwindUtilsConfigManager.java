@@ -108,6 +108,10 @@ public class NewwindUtilsConfigManager {
         config.customItems = new java.util.ArrayList<>(previous.customItems);
         config.auctionReminders.addAll(previous.auctionReminders);
         config.dailyReadyAt.putAll(previous.dailyReadyAt);
+        config.worldClocks.putAll(previous.worldClocks);
+        config.areaSeen.putAll(previous.areaSeen);
+        config.wardrobeSets.addAll(previous.wardrobeSets);
+        config.wardrobeSelected = previous.wardrobeSelected;
         save();
     }
 }

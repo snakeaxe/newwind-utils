@@ -41,6 +41,8 @@ public class HudLayoutScreen extends Screen implements HudPreview.Editing {
         elements.add(new DungeonElement());
         elements.add(new AuctionElement());
         elements.add(new AuctionPopupElement());
+        elements.add(new NightTimerElement());
+        elements.add(new NightPopupElement());
         elements.add(new ReminderElement());
     }
 
@@ -178,7 +180,7 @@ public class HudLayoutScreen extends Screen implements HudPreview.Editing {
                 var sorted=SelfBarsHud.sorted(timers,0);
                 var b=SelfBarsHud.place(minecraft,sorted.size(),c);
                 var pose=g.pose();pose.pushMatrix();pose.translate(b.x(),b.y());pose.scale(b.scale(),b.scale());
-                SelfBarsHud.drawLocal(g,minecraft,sorted,0);pose.popMatrix();
+                SelfBarsHud.drawLocal(g,minecraft,sorted,0,c);pose.popMatrix();
                 return new Rect(b.x(),b.y(),b.width()*b.scale(),b.height()*b.scale());
             }
             var p=NewwindUtilsSelfHud.placement(minecraft,NewwindUtilsSelfHud.measure(minecraft,timers,0,c),c);
@@ -245,6 +247,38 @@ public class HudLayoutScreen extends Screen implements HudPreview.Editing {
         void resize(double d){var c=NewwindUtilsConfigManager.get();c.auctionPopupScale=clamp(c.auctionPopupScale+d,0.5,3);}
         void reset(){var c=NewwindUtilsConfigManager.get();c.auctionPopupX=50;c.auctionPopupY=25;c.auctionPopupScale=1.4;}
         void openSettings(Screen from){minecraft.gui.setScreen(ModMenuScreen.page(from,"auctions"));}
+    }
+
+    private final class NightTimerElement extends Element {
+        NightTimerElement(){super("Night timer");}
+        boolean visible(){var c=NewwindUtilsConfigManager.get();return c.nightAlertsEnabled&&c.nightShowTimer;}
+        Rect draw(GuiGraphicsExtractor g){float[] r=NightAlerts.drawLayoutTimer(g);return r==null?null:new Rect(r[0],r[1],r[2],r[3]);}
+        void moveTo(double left,double top,double w,double h,int sw,int sh){
+            var c=NewwindUtilsConfigManager.get();
+            double fx=sw-8-w,fy=sh-8-h;
+            c.nightX=fx<=0?0:clamp((left-4)/fx*100,0,100);
+            c.nightY=fy<=0?40:clamp((top-4)/fy*100,0,100);
+        }
+        double scale(){return NewwindUtilsConfigManager.get().nightScale;}
+        void resize(double d){var c=NewwindUtilsConfigManager.get();c.nightScale=clamp(c.nightScale+d,0.5,3);}
+        void reset(){var c=NewwindUtilsConfigManager.get();c.nightX=0;c.nightY=40;c.nightScale=1;}
+        void openSettings(Screen from){minecraft.gui.setScreen(ModMenuScreen.page(from,"night"));}
+    }
+
+    private final class NightPopupElement extends Element {
+        NightPopupElement(){super("Night popup");}
+        boolean visible(){var c=NewwindUtilsConfigManager.get();return c.nightAlertsEnabled&&c.nightPopup;}
+        Rect draw(GuiGraphicsExtractor g){float[] r=NightAlerts.drawLayoutPopup(g);return r==null?null:new Rect(r[0],r[1],r[2],r[3]);}
+        void moveTo(double left,double top,double w,double h,int sw,int sh){
+            var c=NewwindUtilsConfigManager.get();
+            double fx=sw-8-w,fy=sh-8-h;
+            c.nightPopupX=fx<=0?50:clamp((left-4)/fx*100,0,100);
+            c.nightPopupY=fy<=0?10:clamp((top-4)/fy*100,0,100);
+        }
+        double scale(){return NewwindUtilsConfigManager.get().nightPopupScale;}
+        void resize(double d){var c=NewwindUtilsConfigManager.get();c.nightPopupScale=clamp(c.nightPopupScale+d,0.5,3);}
+        void reset(){var c=NewwindUtilsConfigManager.get();c.nightPopupX=50;c.nightPopupY=10;c.nightPopupScale=1.4;}
+        void openSettings(Screen from){minecraft.gui.setScreen(ModMenuScreen.page(from,"night"));}
     }
 
     /** The reminder popup is always centred horizontally, so it only moves up and down. */
