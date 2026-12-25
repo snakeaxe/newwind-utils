@@ -62,8 +62,8 @@ public abstract class PlayerNametagHudMixin {
             float y=-i*(font.lineHeight+style.spacing());
             if(style.background()!=0) collector.submitTextBackground(pose,x-2,y-1,-x+2,y+font.lineHeight+1,
                     style.background(),net.minecraft.client.gui.Font.DisplayMode.NORMAL,light);
-            collector.submitText(pose,x,y,line.getVisualOrderText(),style.shadow(),
-                    net.minecraft.client.gui.Font.DisplayMode.NORMAL,light,0xFFFFFFFF,0,0);
+            if((style.textColor()>>>24)!=0)collector.submitText(pose,x,y,line.getVisualOrderText(),style.shadow(),
+                    net.minecraft.client.gui.Font.DisplayMode.NORMAL,light,style.textColor(),0,0);
         }
         pose.popPose();
     }

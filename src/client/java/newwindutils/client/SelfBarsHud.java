@@ -40,12 +40,15 @@ final class SelfBarsHud {
         var list=sorted(timers,now);
         Box b=place(mc,list.size(),c);
         var pose=g.pose();pose.pushMatrix();pose.translate(b.x(),b.y());pose.scale(b.scale(),b.scale());
-        drawLocal(g,mc,list,now);
+        drawLocal(g,mc,list,now,c);
         pose.popMatrix();
     }
 
     /** Draws the rows with their top-left corner at the current origin, unscaled. */
-    static void drawLocal(GuiGraphicsExtractor g,Minecraft mc,List<ActiveEffectTimer> timers,long now){
+    static void drawLocal(GuiGraphicsExtractor g,Minecraft mc,List<ActiveEffectTimer> timers,long now,NewwindUtilsConfig c){
+        HudColors colors=c.colors("self");
+        int back=colors.background(0);
+        if((back>>>24)!=0 && !timers.isEmpty())g.fill(-3,-3,width(mc)+3,height(timers.size())+3,back);
         boolean blink=(System.currentTimeMillis()/150)%2==0;
         for(int i=0;i<timers.size();i++){
             var t=timers.get(i);int y=i*ROW;
@@ -61,7 +64,7 @@ final class SelfBarsHud {
             int fill=Math.round(BAR_W*Math.max(0,Math.min(1,t.progress(now))));
             g.fill(bx,by,bx+fill,by+3,ending&&blink?0xFFFF5A5A:color(kind));
             String text=String.format(Locale.US,"%.1fs",seconds);
-            g.text(mc.font,text,bx+BAR_W+4,y,ending?0xFFFF7A7A:0xFFFFFFFF,true);
+            g.text(mc.font,text,bx+BAR_W+4,y,ending?HudColors.tint(0xFFFF7A7A,-1,colors.textOpacity):colors.text(0xFFFFFFFF),true);
         }
     }
 

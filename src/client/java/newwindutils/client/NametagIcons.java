@@ -96,7 +96,7 @@ public final class NametagIcons {
     private static void worldText(NametagHud.Frame frame,PoseStack pose,SubmitNodeCollector collector,Component text,float center,float y,int light){
         float w=Minecraft.getInstance().font.width(text)/2F;
         if(frame.style().background()!=0)collector.submitTextBackground(pose,center-w-2,y-1,center+w+2,y+10,frame.style().background(),net.minecraft.client.gui.Font.DisplayMode.NORMAL,light);
-        collector.submitText(pose,center-w,y,text.getVisualOrderText(),frame.style().shadow(),net.minecraft.client.gui.Font.DisplayMode.NORMAL,light,0xFFFFFFFF,0,0);
+        if((frame.style().textColor()>>>24)!=0)collector.submitText(pose,center-w,y,text.getVisualOrderText(),frame.style().shadow(),net.minecraft.client.gui.Font.DisplayMode.NORMAL,light,frame.style().textColor(),0,0);
     }
     public static void preview(GuiGraphicsExtractor g,NametagHud.Frame frame){
         var font=Minecraft.getInstance().font;var s=frame.icons().settings();
@@ -108,6 +108,6 @@ public final class NametagIcons {
     }
     private static void previewText(GuiGraphicsExtractor g,NametagHud.Frame frame,Component text,float center,float y){
         var font=Minecraft.getInstance().font;int x=Math.round(center-font.width(text)/2F),yy=Math.round(y);
-        if(frame.style().background()!=0)g.fill(x-2,yy-1,x+font.width(text)+2,yy+10,frame.style().background());g.text(font,text,x,yy,0xFFFFFFFF,frame.style().shadow());
+        if(frame.style().background()!=0)g.fill(x-2,yy-1,x+font.width(text)+2,yy+10,frame.style().background());g.text(font,text,x,yy,frame.style().textColor(),frame.style().shadow());
     }
 }

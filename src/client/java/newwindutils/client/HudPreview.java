@@ -48,7 +48,7 @@ public final class HudPreview {
             float scale=fit(config.selfHudScale,bw,bh,width-14,available-4);
             var pose=g.pose();pose.pushMatrix();
             pose.translate(x+(width-bw*scale)/2,top+(available-bh*scale)/2);pose.scale(scale,scale);
-            SelfBarsHud.drawLocal(g,client,sorted,0);
+            SelfBarsHud.drawLocal(g,client,sorted,0,config);
             pose.popMatrix();
         } else if(self) {
             var size=NewwindUtilsSelfHud.measure(client,timers,0,config);
@@ -128,7 +128,7 @@ public final class HudPreview {
             int half=font.width(line)/2;
             int lineY=-i*lineStep;
             if(frame.style().background()!=0) g.fill(-half-2,lineY-1,half+3,lineY+font.lineHeight+1,frame.style().background());
-            g.text(font,line,-half,lineY,0xFFFFFFFF,frame.style().shadow());
+            g.text(font,line,-half,lineY,frame.style().textColor(),frame.style().shadow());
         }
         pose.popMatrix();pose.popMatrix();
     }

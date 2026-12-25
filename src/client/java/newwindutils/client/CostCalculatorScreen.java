@@ -220,7 +220,7 @@ public class CostCalculatorScreen extends Screen {
         int segW=4;for(Source s:Source.values())segW+=font.width(s.label)+12+2;
         int sx=wx+ww-10-segW;
         g.text(font,Component.literal(fit("Max out "+entry.name(),sx-wx-70)).withStyle(s->s.withBold(true)),wx+58,wy+11,0xFFFFFFFF,false);
-        text(g,fit(entry.type()+" · "+entry.material(),sx-wx-70),wx+58,wy+22,FAINT);
+        text(g,fit(entry.type(),sx-wx-70),wx+58,wy+22,FAINT);
         round(g,sx,wy+12,segW,16,0x66000000);
         int ox=sx+2;
         for(Source s:Source.values()){

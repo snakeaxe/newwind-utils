@@ -130,7 +130,8 @@ public final class StatsHud {
         if((background>>>24)!=0)graphics.fill(0, 0, boxWidth, boxHeight, background);
 		for (int i = 0; i < lines.size(); i++) {
 			Line line = lines.get(i);
-			graphics.text(font, line.text(), padding, padding + lineHeight * i, line.color(), true);
+			graphics.text(font, line.text(), padding, padding + lineHeight * i,
+					newwindutils.client.HudColors.tint(line.color(), config.hudTextColor, Math.max(0, Math.min(255, config.hudTextOpacity))), true);
 		}
 
 		graphics.pose().popMatrix();

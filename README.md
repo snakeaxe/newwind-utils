@@ -11,18 +11,19 @@
 > Features that send public chat messages without you typing them are not allowed.
 >
 > Turning the features off is not enough. Remove the JAR from your `mods` folder and
-> wait for a newer release. All of these are removed in the next version.
-> The old downloads have been taken down, so there is nothing to install until then.
+> use [1.14.0 or newer](https://github.com/snakeaxe/newwind-utils/releases), which removes all of these.
+> The old downloads have been taken down. There is no 1.14.0 build for Minecraft 26.3 yet.
 
 A client-side Fabric mod for Newwind. Track cooldowns, look up gear and upgrade
 costs, preview a loadout, and keep a record of dungeon runs.
 
-**Minecraft 26.3 to 26.4.1** | **Java 25** | **Fabric Loader 0.19.3+ (26.3) or 0.20.0+ (26.4.x)** | **Fabric API for your version**
+**Minecraft 26.4 and 26.4.1** | **Java 25** | **Fabric Loader 0.20.0+** | **Fabric API for your version**
 
 ## Install
 
 1. Open [Releases](https://github.com/snakeaxe/newwind-utils/releases) and download
-   the mod JAR for your version. Use the `mc26.4` JAR for 26.4 and 26.4.1, or the `mc26.3` JAR for 26.3. This branch builds the 26.4 JAR; the `mc26.3` branch builds the 26.3 one. To build, follow [Build](#build).
+   `newwindutils-1.14.0-mc26.4.jar`. It works on Minecraft 26.4 and 26.4.1. To build it
+   yourself, follow [Build](#build).
 2. Close Minecraft. Replace the old Newwind Utils JAR in your instance's
    `mods` folder. Keep your `config` folder.
 3. Start Minecraft and press **M** for the NWutils mods menu. Use **B** for the
@@ -40,6 +41,9 @@ version. The mod reads your existing `config/dungeonstats` saves.
 - **HUD editor** (U) shows every enabled HUD with sample data. Drag to move,
   scroll to resize, right-click for settings and press R to reset. The NWutils
   button in the middle fades out while you drag.
+- **HUD colors**: every HUD has its own text color, text opacity, background
+  color and background opacity on its settings page. Use the picker or type a
+  hex code. Default restores the original color.
 - **Nametag timers and self HUD** show separate Bind, Gapple, Food and Elytra
   timers. Enemy timers appear above nametags. The self HUD has bar and classic
   styles.
@@ -50,13 +54,21 @@ version. The mod reads your existing `config/dungeonstats` saves.
   the upgrade each get a row with a start and a target, and the grand total adds
   up every ticked row. Start from your held item, the base item or your own
   numbers. Rune tiers add up each tier in between.
-- **Wardrobe** previews equipment, health, defense and on-hit effects.
+- **Wardrobe** saves up to ten gear sets, compares them and shares them as codes.
 - **Auction reminders** let you set an alert from an auction listing. A tilde
   marks an approximate countdown.
 - **Dungeon Stats** tracks loot, chests, kills, teams, run times and personal
   bests. Enable it under **M > Dungeon Stats** or `/dstats settings`. It starts
   off and can be limited to dungeons. See the [integration notice](src/client/resources/DUNGEON-STATS-NOTICE.txt).
 - **Turkey-Chan** shows spawn alerts and waypoints from chat announcements.
+- **Area radius** draws a circle on the ground for items with an area effect, such
+  as Cupid's Scythe, Heliast, Blizzard Bag and the horns, even with particles off. Dashed
+  circles are estimates. The mod measures some items as you play, or you can set a
+  radius under **M > Area radius**.
+- **Night alerts** follow the day/night cycle of each world you visit and keep
+  counting after you leave. A popup, sound and on-screen timer tell you when
+  night falls. Alerts start on for Newwind's seasonal worlds; switch any world on
+  or off under **M > Night alerts**. A tilde marks an estimated time.
 
 ### Optional chat and commands
 
@@ -65,34 +77,39 @@ and off by default. `/vote auto` claims every vote at once every 24 hours; it
 only works for players with the max rank, and does nothing otherwise. If the server gives no readable cooldown, the mod pauses
 that command until you choose **Retry paused cooldowns**.
 
-**Auto Welcome Back** sends a customizable public greeting. Set the delay,
-cooldown and player lists in the menu. The blacklist takes priority. Optional
-readable Obscura joins and leaves show a Tab match only when a single recent
-change to the Tab list matches the message.
+**Readable joins** shows a Tab match for hidden Obscura joins and leaves, only
+when a single recent change to the Tab list matches the message.
 
 The **Troll** tab is off by default:
 
 - **Auto /like** and **Auto /dislike** run the command for each name on your
   lists, even if the player is offline. The mod reads the cooldown from the
   server's reply and waits until it ends. A name on both lists is only disliked.
-- **Auto GG** sends a win message after you kill a player and a lose message
-  after a player kills you. It reads death messages in the form "victim ... by
-  killer ...".
+
+## New in 1.14.0
+
+- **Removed:** Auto Welcome Back, Auto GG and the message that named the player
+  you hit, even if they were invisible. The mod no longer sends chat messages by
+  itself or writes the names of players you hit to the log.
+- **Added:** area radius circles, night alerts, and text and background colors for
+  every HUD.
+- **Changed:** Readable joins has its own tile in the mods menu.
 
 ## New in 1.8.0
 
 The Lunar-style NWutils menu, HUD editor, wiki and cost planner replace the
 older menus, in a green theme. Enemy bind timers now appear above nametags only,
 not as screen cards. Hidden Obscura leaves are named like joins. The Troll tab
-adds Auto /like, Auto /dislike and Auto GG. Held items are identified by
+adds Auto /like and Auto /dislike. Held items are identified by
 weighing their lore, name and server data together.
 
 ## Wardrobe and catalog in 1.7.5
 
-Click a slot to choose gear. Right-click to cycle upgrades. Hover to read the
-selected upgrade or use the arrow below the hands to open the equipment list.
-All four armor slots are on the left. Both hands are on the right, with shields
-first in the offhand picker. Health wraps every ten hearts.
+Each tab is a saved set. Hover another tab to compare it with the open one.
+Click a slot to choose gear, or right-click it to cycle upgrades. A yellow + marks
+an upgraded item. Hover an effect box to see which items give it. **Share set**
+copies a code; right-click the + tab to add a set from a copied code.
+**Edit set** renames, copies, empties or deletes a set.
 
 The [wiki snapshot](https://wiki.newwindserver.com/gods) from December 15, 2026
 includes 504 items, 439 upgrade recipes including rune tiers, and 424 key drops.
@@ -115,8 +132,7 @@ a settings or stats file, check its directory for a recovery copy ending in `.ba
 ## Build
 
 With JDK 25 selected, run `.\gradlew.bat build` on Windows or `./gradlew build`
-on macOS and Linux. Use `build/libs/newwindutils-1.8.0+mc26.4.jar` (or the
-`mc26.3` JAR from that branch) in Minecraft.
+on macOS and Linux. Use `build/libs/newwindutils-1.14.0+mc26.4.jar` in Minecraft.
 The separate `-sources.jar` is for developers.
 
 The build runs regression checks for daily commands, auction timers, file

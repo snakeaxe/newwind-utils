@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -60,13 +59,13 @@ public class NewwindUtilsClient implements ClientModInitializer {
         new newwindutils.client.dungeons.DungeonStatsClient().onInitializeClient();
         ChatMessageObservers.register();
         ReadableJoins.register();
-        AutoWelcome.register();
-        TrollFeatures.register();
         TrollVotes.register();
 
         Dailies.register();
         AuctionReminders.register();
         TurkeyAlerts.register();
+        NightAlerts.register();
+        AreaRadius.register();
         OmigosTracker.register();
         OpponentEffects.register();
         registerTickHandler();
@@ -221,17 +220,11 @@ public class NewwindUtilsClient implements ClientModInitializer {
                         TIMER_MANAGER.markHit(targetPlayer,currentGameTime);
                         for (TrackedWeapon source : pending.sources()) {
                             LOGGER.info(
-                                    "[NewWindUtils] Confirmed hit with '{}' on {}",
-                                    source.displayName(),
-                                    entity.getName().getString()
+                                    "[NewWindUtils] Confirmed hit with '{}'",
+                                    source.displayName()
                             );
                             TIMER_MANAGER.startOrRefresh(targetPlayer, source, client.player.getUUID(), currentGameTime);
                         }
-
-                        if(!pending.sources().isEmpty()) showMessage(client,
-                                Component.literal("Started " + pending.sources().size() + " timer(s) -> " + targetPlayer.getName().getString()),
-                                true
-                        );
                     }
 
                     iterator.remove();
@@ -275,9 +268,8 @@ public class NewwindUtilsClient implements ClientModInitializer {
             ));
 
             LOGGER.info(
-                    "[NewWindUtils] Queued pending hit with {} source(s) on {}",
-                    sources.size(),
-                    targetPlayer.getName().getString()
+                    "[NewWindUtils] Queued pending hit with {} source(s)",
+                    sources.size()
             );
 
             return InteractionResult.PASS;
@@ -291,10 +283,4 @@ public class NewwindUtilsClient implements ClientModInitializer {
             List<TrackedWeapon> sources
     ) {
     }
-    private static void showMessage(Minecraft client, Component message, boolean overlay) {
-        if (overlay) {
-            client.gui.hud.setOverlayMessage(message, false);
-        } else {
-            client.player.sendSystemMessage(message);
-        }
-    }}
+}

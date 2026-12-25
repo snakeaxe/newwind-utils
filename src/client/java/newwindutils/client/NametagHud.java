@@ -8,8 +8,9 @@ import java.util.Locale;
 
 public final class NametagHud {
     private NametagHud() {}
-    public record Style(float scale,int spacing,int background,boolean shadow) {
-        public static final Style DEFAULT = new Style(1,3,0x40000000,true);
+    public record Style(float scale,int spacing,int background,boolean shadow,int textColor) {
+        /** textColor carries the opacity; each line's own style sets its color. */
+        public static final Style DEFAULT = new Style(1,3,0x40000000,true,0xFFFFFFFF);
     }
     public record Frame(List<Component> lines, double height, Style style,NametagIcons.Snapshot icons,List<NametagIcons.Prepared> preparedIcons) {
         public static final Frame EMPTY = new Frame(List.of(), 0, Style.DEFAULT);
@@ -26,7 +27,8 @@ public final class NametagHud {
     public static Frame frame(List<ActiveEffectTimer> timers,long now,NewwindUtilsConfig config) {
         return new Frame(config.nametagContent==NewwindUtilsConfig.NametagContent.TEXT?lines(timers,now,config):List.of(),config.nametagHeight,
                 new Style(config.nametagScale,config.nametagLineSpacing,
-                        config.nametagBackground ? config.nametagBackgroundOpacity<<24 : 0,config.nametagShadow),NametagIcons.snapshot(timers,now,config),List.of());
+                        config.nametagBackground && config.nametagBackgroundOpacity>0 ? config.nametagBackgroundOpacity<<24|config.nametagBackgroundColor : 0,
+                        config.nametagShadow,config.nametagTextOpacity<<24|0xFFFFFF),NametagIcons.snapshot(timers,now,config),List.of());
     }
     public static List<Component> lines(List<ActiveEffectTimer> timers,long now) {
         return lines(timers,now,new NewwindUtilsConfig());
