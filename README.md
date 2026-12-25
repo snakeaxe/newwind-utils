@@ -12,6 +12,7 @@
 >
 > Turning the features off is not enough. Remove the JAR from your `mods` folder and
 > wait for a newer release. All of these are removed in the next version.
+> The old downloads have been taken down, so there is nothing to install until then.
 
 A client-side Fabric mod for Newwind. Track cooldowns, look up gear and upgrade
 costs, preview a loadout, and keep a record of dungeon runs.
