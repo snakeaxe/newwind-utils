@@ -6,9 +6,12 @@
 >
 > - **Showing invisible players' names** when you hit them (every version up to 1.8.0)
 > - **Auto Welcome Back** (1.7.5 to 1.8.0)
+> - **Auto GG** (1.8.0)
+>
+> Features that send public chat messages without you typing them are not allowed.
 >
 > Turning the features off is not enough. Remove the JAR from your `mods` folder and
-> wait for a newer release. Both features are removed in the next version.
+> wait for a newer release. All of these are removed in the next version.
 
 A client-side Fabric mod for Newwind. Track cooldowns, look up gear and upgrade
 costs, preview a loadout, and keep a record of dungeon runs.
