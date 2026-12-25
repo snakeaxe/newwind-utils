@@ -12,7 +12,7 @@
 >
 > Turning the features off is not enough. Remove the JAR from your `mods` folder and
 > use [1.14.0 or newer](https://github.com/snakeaxe/newwind-utils/releases), which removes all of these.
-> The old downloads have been taken down. There is no 1.14.0 build for Minecraft 26.3 yet.
+> The old downloads have been taken down.
 
 A client-side Fabric mod for Newwind. Track cooldowns, look up gear and upgrade
 costs, preview a loadout, and keep a record of dungeon runs.
@@ -22,8 +22,9 @@ costs, preview a loadout, and keep a record of dungeon runs.
 ## Install
 
 1. Open [Releases](https://github.com/snakeaxe/newwind-utils/releases) and download
-   `newwindutils-1.14.0-mc26.4.jar`. It works on Minecraft 26.4 and 26.4.1. To build it
-   yourself, follow [Build](#build).
+   `newwindutils-1.14.0-mc26.4.jar` for Minecraft 26.4 and 26.4.1, or
+   `newwindutils-1.14.0-mc26.3.jar` for Minecraft 26.3 (Fabric Loader 0.19.3+). To build
+   it yourself, follow [Build](#build). The 26.3 source is on the `mc26.3` branch.
 2. Close Minecraft. Replace the old Newwind Utils JAR in your instance's
    `mods` folder. Keep your `config` folder.
 3. Start Minecraft and press **M** for the NWutils mods menu. Use **B** for the
