@@ -1,5 +1,15 @@
 # Newwind Utils
 
+> [!CAUTION]
+> **Do not use version 1.8.0 or any earlier version on Newwind.** They contain
+> blacklisted features and cannot be used on the server:
+>
+> - **Showing invisible players' names** when you hit them (every version up to 1.8.0)
+> - **Auto Welcome Back** (1.7.5 to 1.8.0)
+>
+> Turning the features off is not enough. Remove the JAR from your `mods` folder and
+> wait for a newer release. Both features are removed in the next version.
+
 A client-side Fabric mod for Newwind. Track cooldowns, look up gear and upgrade
 costs, preview a loadout, and keep a record of dungeon runs.
 
