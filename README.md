@@ -22,7 +22,7 @@ costs, preview a loadout, and keep a record of dungeon runs.
 ## Install
 
 1. Open [Releases](https://github.com/snakeaxe/newwind-utils/releases) and download
-   `newwindutils-1.14.0-mc26.3.jar`. This `mc26.3` branch builds the 26.3 JAR (26.4 and
+   `newwindutils-1.14.1-mc26.3.jar`. This `mc26.3` branch builds the 26.3 JAR (26.4 and
    26.4.1 are on `main`). To build it yourself, follow [Build](#build).
 2. Close Minecraft. Replace the old Newwind Utils JAR in your instance's
    `mods` folder. Keep your `config` folder.
@@ -86,6 +86,10 @@ The **Troll** tab is off by default:
   lists, even if the player is offline. The mod reads the cooldown from the
   server's reply and waits until it ends. A name on both lists is only disliked.
 
+## Fixed in 1.14.1 (Minecraft 26.3 only)
+
+- Menus respond to mouse clicks again.
+
 ## New in 1.14.0
 
 - **Removed:** Auto Welcome Back, Auto GG and the message that named the player
@@ -132,7 +136,7 @@ a settings or stats file, check its directory for a recovery copy ending in `.ba
 ## Build
 
 With JDK 25 selected, run `.\gradlew.bat build` on Windows or `./gradlew build`
-on macOS and Linux. Use `build/libs/newwindutils-1.14.0+mc26.3.jar` in Minecraft.
+on macOS and Linux. Use `build/libs/newwindutils-1.14.1+mc26.3.jar` in Minecraft.
 The separate `-sources.jar` is for developers.
 
 The build runs regression checks for daily commands, auction timers, file

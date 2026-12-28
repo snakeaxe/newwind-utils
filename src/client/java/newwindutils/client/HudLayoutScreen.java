@@ -118,11 +118,11 @@ public class HudLayoutScreen extends Screen implements HudPreview.Editing {
 
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
         double x=event.x(),y=event.y();
-        if(event.button()==0&&modsClickable()&&inside(x,y,modsX,modsY,MODS_W,MODS_H)){minecraft.gui.setScreen(new ModMenuScreen(this));return true;}
+        if(event.button()==InputConstants.MOUSE_BUTTON_LEFT&&modsClickable()&&inside(x,y,modsX,modsY,MODS_W,MODS_H)){minecraft.gui.setScreen(new ModMenuScreen(this));return true;}
 
         Element hit=hovered(x,y);
-        if(event.button()==1&&hit!=null){hit.openSettings(this);return true;}
-        if(event.button()==0){
+        if(event.button()==InputConstants.MOUSE_BUTTON_RIGHT&&hit!=null){hit.openSettings(this);return true;}
+        if(event.button()==InputConstants.MOUSE_BUTTON_LEFT){
             selected=hit;
             if(hit!=null){dragging=hit;grabX=x-hit.bounds.x;grabY=y-hit.bounds.y;return true;}
         }

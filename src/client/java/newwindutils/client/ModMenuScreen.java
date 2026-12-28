@@ -1,5 +1,6 @@
 package newwindutils.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -549,7 +550,7 @@ return switch(k){case BIND->"Bind";case GAPPLE->"Gap";case ELYTRA->"Elytra";case
 
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
         double x=event.x(),y=event.y();
-        if(event.button()==0){
+        if(event.button()==InputConstants.MOUSE_BUTTON_LEFT){
             for(Category cat:Category.values()){
                 if(inside(x,y,wx+6,wy+42+cat.ordinal()*18,sideW-12,15)){category=cat;page=Page.GRID;scroll=0;rebuild();return true;}
             }

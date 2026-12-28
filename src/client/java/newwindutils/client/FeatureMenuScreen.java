@@ -57,7 +57,7 @@ public class FeatureMenuScreen extends MenuScreen {
     }
     private boolean barHit(double x,double y){return layout.maxScroll(FeatureMenuModel.cards(tab).size())>0 && x>=layout.x()+layout.width()-20 && x<layout.x()+layout.width()-8 && y>=layout.viewY() && y<layout.viewY()+layout.viewHeight();}
     private void dragBar(double y){int cards=FeatureMenuModel.cards(tab).size();double max=layout.maxScroll(cards);double thumb=Math.max(22,layout.viewHeight()*(double)layout.viewHeight()/layout.totalHeight(cards));scrollTo((y-layout.viewY()-thumb/2)/(layout.viewHeight()-thumb)*max);}
-    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){if(event.button()==0 && barHit(event.x(),event.y())){draggingBar=true;dragBar(event.y());return true;}return super.mouseClicked(event,doubleClick);}
+    @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){if(event.button()==InputConstants.MOUSE_BUTTON_LEFT && barHit(event.x(),event.y())){draggingBar=true;dragBar(event.y());return true;}return super.mouseClicked(event,doubleClick);}
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){if(draggingBar){dragBar(event.y());return true;}return super.mouseDragged(event,dx,dy);}
     @Override public boolean mouseReleased(MouseButtonEvent event){if(draggingBar){draggingBar=false;return true;}return super.mouseReleased(event);}
     @Override public boolean keyPressed(KeyEvent event){

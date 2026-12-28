@@ -1,5 +1,6 @@
 package newwindutils.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
@@ -197,8 +198,8 @@ public class WardrobeScreen extends Screen {
     private int boxCount(){return 1+(hasOnHit()?1:0)+effects.size();}
 
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
-        double x=event.x(),y=event.y();boolean right=event.button()==1;
-        if(!right && event.button()!=0)return super.mouseClicked(event,twice);
+        double x=event.x(),y=event.y();boolean right=event.button()==InputConstants.MOUSE_BUTTON_RIGHT;
+        if(!right && event.button()!=InputConstants.MOUSE_BUTTON_LEFT)return super.mouseClicked(event,twice);
         int tab=tabAt(x,y);
         if(tab>=0){
             click();

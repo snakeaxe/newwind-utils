@@ -1,5 +1,6 @@
 package newwindutils.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
@@ -328,7 +329,7 @@ public class ItemBrowserScreen extends Screen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubleClick){
         double x=event.x(),y=event.y();
-        if(event.button()!=0)return super.mouseClicked(event,doubleClick);
+        if(event.button()!=InputConstants.MOUSE_BUTTON_LEFT)return super.mouseClicked(event,doubleClick);
         if(super.mouseClicked(event,doubleClick))return true;
         setFocused(null);search.setFocused(false);
         if(stacked&&inside(x,y,lx,wy+10,70,16)){stacked=false;return true;}
